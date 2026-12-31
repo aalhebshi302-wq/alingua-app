@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0B111E" />
+<title>Alingua — Learn a language in a natural way</title>
+<link rel="icon" type="image/png" href="assets/icon-192.png" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="assets/icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Alingua" />
+<style>
+  :root {
+    --bg: #0B111E;
+    --bg-deep: #070B14;
+    --surface: #131B2C;
+    --surface-2: #1A2438;
+    --surface-3: #222F48;
+    --border: #222F48;
+    --border-strong: #2E3F5E;
+    --text: #F1F5F9;
+    --text-2: #9FB0C8;
+    --text-muted: #64748B;
+    --blue: #60A5FA;
+    --blue-solid: #569AF0;
+    --blue-bg: rgba(86, 154, 240, 0.14);
+    --cyan: #2DD4BF;
+    --purple: #A78BFA;
+    --purple-solid: #7C5CFA;
+    --purple-bg: rgba(139, 92, 246, 0.14);
+    --gold: #FBBF24;
+    --gold-bg: rgba(251, 191, 36, 0.10);
+    --gold-border: rgba(251, 191, 36, 0.45);
+    --green: #34D399;
+    --green-bg: rgba(52, 211, 153, 0.14);
+    --orange: #F59E0B;
+    --orange-solid: #F59E0B;
+    --red: #F87171;
+    --red-solid: #F06D73;
+    --nav-bg: rgba(11, 17, 30, 0.96);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    --radius: 16px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", "Tajawal", sans-serif;
+  }
+
+  [data-theme="light"] {
+    --bg: #F3F6FB;
+    --bg-deep: #E8EEF7;
+    --surface: #FFFFFF;
+    --surface-2: #EEF2F8;
+    --surface-3: #E2E8F2;
+    --border: #DCE3EE;
+    --border-strong: #C5D0E0;
+    --text: #0F172A;
+    --text-2: #475569;
+    --text-muted: #64748B;
+    --blue: #2563EB;
+    --blue-solid: #3B82F6;
+    --blue-bg: rgba(59, 130, 246, 0.12);
+    --cyan: #0D9488;
+    --purple: #7C3AED;
+    --purple-solid: #7C3AED;
+    --purple-bg: rgba(124, 58, 237, 0.10);
+    --gold: #D97706;
+    --gold-bg: rgba(245, 158, 11, 0.12);
+    --gold-border: rgba(217, 119, 6, 0.45);
+    --green: #059669;
+    --green-bg: rgba(16, 185, 129, 0.12);
+    --nav-bg: rgba(255, 255, 255, 0.96);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg-deep); color: var(--text);
+    font-family: var(--font); font-size: 14px; line-height: 1.45;
+    min-height: 100%; overflow-x: hidden;
+  }
+  body { display: flex; justify-content: center; align-items: stretch; }
+
+  #app-shell {
+    width: 100%; max-width: 440px; min-height: 100vh;
+    background: var(--bg); position: relative;
+    display: flex; flex-direction: column;
+    box-shadow: 0 0 60px rgba(0,0,0,0.55);
+  }
+  @media (max-width: 480px) { #app-shell { max-width: 100%; box-shadow: none; } }
+
+  /* Splash using user's exact Alingua logo */
+  #splash {
+    position: fixed; inset: 0; z-index: 999;
+    background: #00010B;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; transition: opacity 0.4s ease, visibility 0.4s ease; cursor: pointer;
+  }
+  #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  #splash img { width: min(300px, 78vw); height: auto; display: block; }
+  .splash-spinner {
+    margin-top: 12px; width: 26px; height: 26px;
+    border: 3px solid rgba(96,165,250,0.2); border-top-color: #38BDF8;
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulseRing { 0%,100% { box-shadow: 0 0 0 0 rgba(96,165,250,0.5); } 50% { box-shadow: 0 0 0 10px rgba(96,165,250,0); } }
+
+  #view-root { flex: 1; padding: 12px 14px 92px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #view-root.no-pad { padding: 0 0 92px; }
+  #view-root.practice-pad { padding: 0 0 146px; }
+  #view-root.full-pad { padding: 0 0 28px; }
+  .screen-anim { animation: fadeInUp 0.2s ease; }
+
+  .h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.35px; margin: 0; }
+  .h2 { font-size: 19px; font-weight: 750; letter-spacing: -0.2px; margin: 0; }
+  .h3 { font-size: 16px; font-weight: 700; margin: 0; }
+  .sub { font-size: 13px; color: var(--text-2); }
+  .muted { font-size: 12px; color: var(--text-muted); }
+  .rtl-txt { direction: rtl; unicode-bidi: isolate; text-align: right; }
+  .ltr-txt { direction: ltr; unicode-bidi: isolate; text-align: left; }
+
+  button {
+    font-family: inherit; cursor: pointer; border: none; background: none; color: inherit;
+    transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  button:active { transform: scale(0.97); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 16px; border-radius: 14px; font-weight: 700; font-size: 15px; width: 100%;
+  }
+  .btn-blue { background: linear-gradient(180deg, #6EB0FF 0%, #4E93EC 100%); color: #fff; box-shadow: 0 4px 16px rgba(78,147,236,0.3); }
+  .btn-purple { background: linear-gradient(180deg, #9E82FF 0%, #7B5CF5 100%); color: #fff; box-shadow: 0 4px 16px rgba(123,92,245,0.28); }
+  .btn-gold-outline { background: var(--gold-bg); border: 1.5px solid var(--gold-border); color: var(--gold); }
+  .btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+  .btn-danger { background: var(--red-solid); color: #fff; }
+  .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; width: auto; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text); position: relative; flex-shrink: 0;
+  }
+  .icon-btn-sq {
+    width: 38px; height: 38px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text); flex-shrink: 0;
+  }
+  .help-circle {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1.5px solid rgba(96,165,250,0.55); color: var(--blue);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; flex-shrink: 0;
+  }
+  .badge-dot {
+    position: absolute; top: -3px; inset-inline-end: -3px;
+    min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px;
+    background: #F06D73; color: #fff; font-size: 10px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg);
+  }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; }
+  .card-accent-blue { border-inline-start: 3.5px solid var(--blue); }
+  .card-accent-purple { border-inline-start: 3.5px solid var(--purple); }
+  .card-accent-green { border-inline-start: 3.5px solid var(--green); }
+  .card-accent-gold { border-inline-start: 3.5px solid var(--gold); }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .lang-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; padding: 4px 8px; border-radius: 10px; }
+  .lang-chip:hover { background: var(--surface); }
+  .flag { font-size: 22px; line-height: 1; }
+  .shield-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 99px; padding: 6px 11px; font-size: 13px; font-weight: 800; color: var(--text);
+  }
+
+  .seg-wrap {
+    display: flex; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 13px; padding: 4px; gap: 4px; margin-bottom: 14px;
+  }
+  .seg-btn { flex: 1; padding: 9px 10px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--text-2); }
+  .seg-btn.active { background: var(--surface-3); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+  .seg-btn.active-outline { background: var(--surface-2); color: var(--text); border: 1px solid rgba(96,165,250,0.65); }
+
+  .goal-card { display: flex; align-items: center; gap: 15px; margin-bottom: 14px; padding: 14px; }
+  .ring-wrap { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); width: 76px; height: 76px; }
+  .ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; }
+  .goal-meta { flex: 1; min-width: 0; }
+  .goal-kicker { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; color: var(--text-2); text-transform: uppercase; }
+  .goal-val { font-size: 22px; font-weight: 800; margin: 2px 0; }
+
+  .sr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .sr-title { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; line-height: 1.2; }
+  .sr-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 13px; font-size: 14px; font-weight: 700; }
+  .level-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--surface-2); border: 1px solid var(--border-strong);
+    color: var(--text); padding: 4px 10px; border-radius: 9px; font-size: 13px; font-weight: 700;
+  }
+
+  .shelf-preview {
+    display: flex; align-items: flex-end; gap: 5px; margin-top: 14px; padding: 0 4px 8px;
+    border-bottom: 4px solid #4A4032; border-radius: 2px;
+  }
+  .mini-book {
+    border-radius: 4px 4px 2px 2px; display: flex; align-items: center; justify-content: center; color: #fff; position: relative;
+    box-shadow: inset -4px 0 0 rgba(0,0,0,0.22), inset 2px 0 0 rgba(255,255,255,0.18);
+  }
+  .mini-book::before { content: ""; position: absolute; top: 4px; left: 2px; right: 2px; height: 2px; background: rgba(255,255,255,0.45); border-radius: 2px; }
+
+  .book-card-wide {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; width: 100%; text-align: start; margin-bottom: 14px;
+  }
+  .book-spine-lg {
+    width: 62px; height: 82px; border-radius: 7px 10px 10px 7px;
+    display: flex; align-items: center; justify-content: center; color: #fff; position: relative; flex-shrink: 0;
+    box-shadow: inset 7px 0 0 rgba(255,255,255,0.14), 0 6px 14px rgba(0,0,0,0.3);
+  }
+  .book-spine-lg::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: rgba(0,0,0,0.22); }
+  .library-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .book-tile {
+    border-radius: 12px 16px 16px 12px; padding: 15px 13px 16px 18px; min-height: 162px;
+    display: flex; flex-direction: column; justify-content: space-between; text-align: start; color: #fff; position: relative; overflow: hidden;
+    box-shadow: inset 7px 0 0 rgba(255,255,255,0.15), 0 8px 18px rgba(0,0,0,0.35); border-bottom: 5px solid #4A4032;
+  }
+  .book-tile::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: rgba(0,0,0,0.22); }
+  .book-tile .bt-title { font-size: 16px; font-weight: 800; line-height: 1.2; margin-top: 8px; }
+  .book-tile .bt-desc { font-size: 12px; color: rgba(255,255,255,0.88); margin-top: 6px; line-height: 1.3; }
+  .book-tile.purple { background: linear-gradient(160deg, #7C3AED 0%, #5B21B6 100%); }
+  .book-tile.blue { background: linear-gradient(160deg, #2563EB 0%, #1D4ED8 100%); }
+  .book-tile.orange { background: linear-gradient(160deg, #EA580C 0%, #C2410C 100%); }
+  .book-tile.teal { background: linear-gradient(160deg, #0D9488 0%, #0F766E 100%); }
+  .pill-beta { position: absolute; top: 12px; inset-inline-end: 12px; background: rgba(15,23,42,0.35); color: #FDE68A; border: 1px solid rgba(253,230,138,0.45); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+  .coming-row { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; margin-bottom: 10px; opacity: 0.68; width: 100%; text-align: start; }
+  .coming-pill { background: var(--surface-3); color: var(--text-2); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+
+  .hero-banner { padding: 18px 15px 20px; border-radius: 0 0 22px 22px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; position: relative; overflow: hidden; }
+  .hero-banner::after { content: ""; position: absolute; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,0.10); pointer-events: none; }
+  .hero-banner.purple { background: linear-gradient(135deg, #7C3AED 0%, #9333EA 50%, #4F46E5 100%); }
+  .hero-banner.blue { background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 55%, #6366F1 100%); }
+  .hero-banner.amber { background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 55%, #EA580C 100%); }
+  .hero-back { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.2); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px; }
+
+  .tier-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 2px 8px; }
+  .tier-title { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 15px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .cefr-group { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+  .cefr-head { width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px; text-align: start; }
+  .cefr-badge { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: #fff; flex-shrink: 0; }
+  .cefr-body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); }
+  .deck-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 13px; width: 100%; text-align: start; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+  .deck-item-row { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; width: 100%; text-align: start; margin-bottom: 10px; display: flex; flex-direction: column; gap: 5px; }
+  .deck-cta { color: var(--blue); font-weight: 700; font-size: 13px; margin-top: 3px; }
+  .pill-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; }
+  .pill-hot { background: rgba(248,113,113,0.18); color: #FCA5A5; }
+  .pill-popular { background: rgba(251,191,36,0.18); color: #FCD34D; }
+  .pill-new { background: rgba(96,165,250,0.18); color: #93C5FD; }
+  .pill-level { background: var(--green-bg); color: var(--green); }
+
+  .island-cat { display: flex; align-items: center; gap: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; width: 100%; text-align: start; }
+  .cat-icon { width: 48px; height: 48px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+
+  .prog-row { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .prog-track { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+  .radio-card { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 9px; width: 100%; text-align: start; }
+  .radio-card.selected { border-color: var(--blue); background: var(--blue-bg); }
+  .radio-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-inline-start: auto; }
+  .radio-card.selected .radio-dot { border-color: var(--blue); }
+  .radio-card.selected .radio-dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
+  .lesson-map-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 10px; }
+  .lesson-node { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; text-align: start; display: flex; flex-direction: column; gap: 6px; }
+  .lesson-node.done { border-color: var(--green); }
+
+  .practice-header { position: sticky; top: 0; z-index: 40; background: linear-gradient(180deg, #0D2D2B 0%, var(--bg) 100%); padding: 10px 12px 10px; border-bottom: 1px solid var(--border); }
+  [data-theme="light"] .practice-header { background: linear-gradient(180deg, #E6F7F5 0%, var(--bg) 100%); }
+  .p-topbar { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+  .p-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+  .play-all-btn { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(180deg, #6EB0FF 0%, #3B82F6 100%); color: #fff; font-size: 17px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 14px rgba(59,130,246,0.4); }
+  .play-all-btn.playing { animation: pulseRing 1.4s infinite; background: linear-gradient(180deg, #34D399, #059669); }
+  .mode-switch { flex: 1; display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 3px; }
+  .mode-switch button { flex: 1; padding: 8px 6px; border-radius: 99px; font-weight: 800; font-size: 13px; color: var(--text-2); }
+  .mode-switch button.active-shadow { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(96,165,250,0.55); }
+  .mode-switch button.active-recall { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.55); }
+  .practicing-bar { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
+  .sentences-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+
+  .sent-card {
+    background: var(--surface); border: 1px solid var(--border); border-inline-start: 4px solid var(--border-strong);
+    border-radius: 14px; padding: 12px 13px; position: relative; transition: border-color 0.2s ease, background 0.2s ease;
+    touch-action: pan-y;
+  }
+  .sent-card.playing { border-color: var(--blue); background: var(--blue-bg); }
+  .sent-card.rate-1 { border-inline-start-color: #EF4444; }
+  .sent-card.rate-2 { border-inline-start-color: #F97316; }
+  .sent-card.rate-3 { border-inline-start-color: #EAB308; }
+  .sent-card.rate-4 { border-inline-start-color: #3B82F6; }
+  .sent-card.rate-5 { border-inline-start-color: #10B981; }
+  .sent-top { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+  .sent-num { font-size: 12px; font-weight: 800; color: var(--text-muted); min-width: 26px; direction: ltr; }
+  .mini-act { width: 32px; height: 32px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); color: var(--blue); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+  .mini-act.saved { color: var(--green); border-color: rgba(52,211,153,0.45); background: var(--green-bg); }
+  .stars { display: flex; align-items: center; gap: 1px; margin-inline-start: auto; direction: ltr; }
+  .star-btn { font-size: 18px; line-height: 1; padding: 2px; color: var(--surface-3); }
+  .star-btn.filled { color: #FBBF24; }
+  .star-btn.m5 { color: #34D399; }
+  .sent-prompt { font-size: 16.5px; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.5; }
+  .tap-reveal { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); font-style: italic; font-weight: 600; font-size: 13px; padding: 3px 0; }
+  .tap-reveal.recall { color: var(--purple); }
+  .sent-answer { margin-top: 4px; padding-top: 7px; border-top: 1px dashed var(--border); font-size: 15.5px; color: var(--text-2); line-height: 1.5; animation: fadeInUp 0.16s ease; }
+  .sent-answer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  .practice-bottom { position: fixed; left: 50%; transform: translateX(-50%); bottom: 66px; width: 100%; max-width: 440px; padding: 8px 12px; background: linear-gradient(180deg, transparent 0%, var(--bg) 35%); display: flex; gap: 10px; z-index: 45; }
+  @media (max-width: 480px) { .practice-bottom { max-width: 100%; } }
+
+  .focus-shell { min-height: 100vh; padding: 12px 14px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .focus-card { flex: 1; background: var(--surface); border: 1.5px solid var(--border); border-radius: 22px; padding: 24px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 360px; }
+  .focus-big-text { font-size: 22px; font-weight: 800; line-height: 1.45; text-align: center; }
+  .focus-ans-text { font-size: 19px; font-weight: 600; color: var(--text-2); line-height: 1.5; text-align: center; }
+  .focus-play { width: 68px; height: 68px; border-radius: 50%; margin: 0 auto; background: linear-gradient(180deg, #6EB0FF 0%, #3B82F6 100%); color: #fff; font-size: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(59,130,246,0.45); }
+  .rate-row-lg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; direction: ltr; }
+  .rate-btn-lg { padding: 11px 4px; border-radius: 12px; background: var(--surface-2); border: 1.5px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 800; font-size: 15px; }
+  .rate-btn-lg span { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+  .rate-btn-lg.r1.sel { border-color: #EF4444; background: rgba(239,68,68,0.16); color: #FCA5A5; }
+  .rate-btn-lg.r2.sel { border-color: #F97316; background: rgba(249,115,22,0.16); color: #FDBA74; }
+  .rate-btn-lg.r3.sel { border-color: #EAB308; background: rgba(234,179,8,0.16); color: #FDE047; }
+  .rate-btn-lg.r4.sel { border-color: #3B82F6; background: rgba(59,130,246,0.16); color: #93C5FD; }
+  .rate-btn-lg.r5.sel { border-color: #10B981; background: rgba(16,185,129,0.16); color: #6EE7B7; }
+
+  .diff-pills { display: flex; gap: 6px; }
+  .diff-pill { padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; background: var(--surface); border: 1.5px solid var(--border); color: var(--text-2); }
+  .diff-pill.active-easy { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+  .diff-pill.active-med { border-color: var(--gold); color: var(--gold); background: var(--gold-bg); }
+  .diff-pill.active-hard { border-color: var(--red); color: var(--red); background: rgba(248,113,113,0.14); }
+  .word-slots { display: flex; flex-wrap: wrap; gap: 8px; min-height: 54px; padding: 12px; border-radius: 14px; background: var(--surface); border: 1.5px dashed var(--border-strong); align-items: center; }
+  .word-chip { background: var(--surface-2); border: 1.5px solid var(--blue); color: var(--text); padding: 9px 13px; border-radius: 11px; font-size: 15px; font-weight: 700; }
+  .word-chip.picked { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
+  .word-chip.used { opacity: 0.25; pointer-events: none; }
+  .word-chip.correct { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+  .word-chip.wrong { border-color: var(--red); background: rgba(248,113,113,0.18); color: var(--red); }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-val { font-size: 26px; font-weight: 800; line-height: 1.1; }
+  .stat-val.blue { color: var(--blue); }
+  .badge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .badge-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+  .badge-card.unlocked { border-color: var(--blue); background: var(--blue-bg); }
+  .badge-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+
+  .set-row { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; margin-bottom: 9px; width: 100%; text-align: start; }
+  .toggle { width: 46px; height: 26px; border-radius: 99px; background: var(--surface-3); position: relative; flex-shrink: 0; transition: background 0.18s ease; margin-inline-start: auto; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.18s ease; }
+  .toggle.on { background: var(--blue-solid); }
+  .toggle.on::after { transform: translateX(20px); }
+
+  .search-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .search-box { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 9px 14px; }
+  .search-box input { background: none; border: none; outline: none; color: var(--text); font-family: inherit; font-size: 14px; width: 100%; }
+  .sort-btn { padding: 9px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; font-weight: 800; color: var(--text-2); white-space: nowrap; }
+  .sort-btn.active { border-color: var(--blue); color: var(--blue); }
+  .import-dashed { display: flex; align-items: center; gap: 14px; border: 1.8px dashed var(--border-strong); border-radius: 16px; padding: 16px; background: var(--surface); width: 100%; text-align: start; margin-bottom: 14px; }
+
+  #bottom-nav {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
+    width: 100%; max-width: 440px; height: 66px;
+    background: var(--nav-bg); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-around; z-index: 50;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (max-width: 480px) { #bottom-nav { max-width: 100%; } }
+  .nav-btn { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-muted); font-size: 11px; font-weight: 700; }
+  .nav-btn.active { color: var(--blue); }
+  .nav-icon-wrap { padding: 4px 14px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+  .nav-btn.active .nav-icon-wrap { background: var(--blue-bg); }
+
+  #modal-backdrop { position: fixed; inset: 0; z-index: 200; background: rgba(3,7,18,0.72); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; }
+  #modal-backdrop.open { display: flex; }
+  .sheet { width: 100%; max-width: 440px; max-height: 90vh; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 24px 24px 0 0; padding: 18px 16px 24px; overflow-y: auto; animation: fadeInUp 0.2s ease; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .preset-chip { padding: 9px 14px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--border); font-weight: 700; font-size: 14px; color: var(--text); }
+  .preset-chip.active { border-color: var(--blue); color: var(--blue); background: var(--blue-bg); }
+  .input-field, textarea.input-field { width: 100%; background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 13px; color: var(--text); font-family: inherit; font-size: 14px; outline: none; }
+  .input-field:focus { border-color: var(--blue); }
+
+  #toast {
+    position: fixed; left: 50%; transform: translateX(-50%) translateY(20px); bottom: 84px; z-index: 500;
+    background: #1E293B; color: #F8FAFC; border: 1px solid #334155; padding: 10px 16px; border-radius: 12px;
+    font-size: 13px; font-weight: 700; box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease; max-width: 90%; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="splash" onclick="dismissSplash()">
+  <img src="assets/alingua_splash.png" alt="Alingua" />
+  <div class="splash-spinner"></div>
+</div>
+
+<div id="app-shell">
+  <main id="view-root"></main>
+  <div id="practice-bottom-root"></div>
+  <nav id="bottom-nav" aria-label="Main navigation"></nav>
+</div>
+
+<div id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="sheet" id="modal-sheet"></div>
+</div>
+
+<div id="toast"></div>
+
+<script src="i18n.js"></script>
+<script>
+/* =========================================================
+   ALINGUA — 4,056 SENTENCES × 23 COURSES (100% OFFLINE)
+   Exact UI, Fixed Dual-Language Text/Audio Sync,
+   Native Android TTS Bridge + 5-Star SRS + Challenge
+   ========================================================= */
+
+const LANGUAGES = [
+  { code: 'en',    dataKey: 'en', flag: '🇺🇸', name: 'English (US)',        native: 'English',              voice: 'en-US', rtl: false },
+  { code: 'en-GB', dataKey: 'en', flag: '🇬🇧', name: 'English (UK)',        native: 'English (UK)',         voice: 'en-GB', rtl: false },
+  { code: 'ar',    dataKey: 'ar', flag: '🇸🇦', name: 'Arabic',              native: 'العربية',              voice: 'ar-SA', rtl: true  },
+  { code: 'es',    dataKey: 'es', flag: '🇪🇸', name: 'Spanish',             native: 'Español',              voice: 'es-ES', rtl: false },
+  { code: 'es-MX', dataKey: 'es', flag: '🇲🇽', name: 'Spanish (Mexico)',    native: 'Español (México)',     voice: 'es-MX', rtl: false },
+  { code: 'de',    dataKey: 'de', flag: '🇩🇪', name: 'German',              native: 'Deutsch',              voice: 'de-DE', rtl: false },
+  { code: 'fr',    dataKey: 'fr', flag: '🇫🇷', name: 'French',              native: 'Français',             voice: 'fr-FR', rtl: false },
+  { code: 'it',    dataKey: 'it', flag: '🇮🇹', name: 'Italian',             native: 'Italiano',             voice: 'it-IT', rtl: false },
+  { code: 'pt',    dataKey: 'pt', flag: '🇧🇷', name: 'Portuguese (Brazil)', native: 'Português (Brasil)',   voice: 'pt-BR', rtl: false },
+  { code: 'ru',    dataKey: 'ru', flag: '🇷🇺', name: 'Russian',             native: 'Русский',              voice: 'ru-RU', rtl: false },
+  { code: 'tr',    dataKey: 'tr', flag: '🇹🇷', name: 'Turkish',             native: 'Türkçe',               voice: 'tr-TR', rtl: false },
+  { code: 'zh',    dataKey: 'zh', flag: '🇨🇳', name: 'Chinese',             native: '中文',                  voice: 'zh-CN', rtl: false },
+  { code: 'ja',    dataKey: 'ja', flag: '🇯🇵', name: 'Japanese',            native: '日本語',                voice: 'ja-JP', rtl: false },
+  { code: 'ko',    dataKey: 'ko', flag: '🇰🇷', name: 'Korean',              native: '한국어',                voice: 'ko-KR', rtl: false },
+  { code: 'nl',    dataKey: 'nl', flag: '🇳🇱', name: 'Dutch',               native: 'Nederlands',           voice: 'nl-NL', rtl: false },
+  { code: 'sv',    dataKey: 'sv', flag: '🇸🇪', name: 'Swedish',             native: 'Svenska',              voice: 'sv-SE', rtl: false },
+  { code: 'pl',    dataKey: 'pl', flag: '🇵🇱', name: 'Polish',              native: 'Polski',               voice: 'pl-PL', rtl: false },
+  { code: 'el',    dataKey: 'el', flag: '🇬🇷', name: 'Greek',               native: 'Ελληνικά',             voice: 'el-GR', rtl: false },
+  { code: 'bs',    dataKey: 'bs', flag: '🇧🇦', name: 'Bosnian',             native: 'Bosanski',             voice: 'bs-BA', rtl: false },
+  { code: 'hr',    dataKey: 'hr', flag: '🇭🇷', name: 'Croatian',            native: 'Hrvatski',             voice: 'hr-HR', rtl: false },
+  { code: 'sr',    dataKey: 'sr', flag: '🇷🇸', name: 'Serbian',             native: 'Српски / Srpski',      voice: 'sr-RS', rtl: false },
+  { code: 'eu',    dataKey: 'eu', flag: '🏴', name: 'Basque (Euskara)',    native: 'Euskara',              voice: 'eu-ES', rtl: false },
+  { code: 'he',    dataKey: 'he', flag: '🇮🇱', name: 'Hebrew',              native: 'עברית',                voice: 'he-IL', rtl: true  },
+  { code: 'hi',    dataKey: 'hi', flag: '🇮🇳', name: 'Hindi',               native: 'हिन्दी',                voice: 'hi-IN', rtl: false },
+];
+
+const ISLAND_CATEGORIES = [
+  { id: 'basics',    title: 'Learn the Basics',        desc: 'Core survival sentences, questions & daily patterns', emoji: '🏝️', bg: '#2563EB', badge: 'Hot',     badgeCls: 'pill-hot',     kw: ['here','ready','please','sorry','help','understand','know','want','need'] },
+  { id: 'family',    title: 'Family & Relationships',  desc: 'Family, friends & interpersonal phrases',              emoji: '📚', bg: '#059669', badge: 'Popular', badgeCls: 'pill-popular', kw: ['family','friend','mother','father','brother','sister','parent','love','together','people'] },
+  { id: 'household', title: 'Household & Daily Life',  desc: 'Home routines, chores & everyday items',               emoji: '🏠', bg: '#7C3AED', kw: ['home','house','room','door','window','sleep','morning','night','kitchen','phone','water'] },
+  { id: 'social',    title: 'Social Interactions',     desc: 'Meeting people, polite chat & agreeing',               emoji: '🗣️', bg: '#EA580C', kw: ['hello','meet','thank','agree','call','talk','speak','tell','ask','answer','message'] },
+  { id: 'hobbies',   title: 'Hobbies & Free Time',     desc: 'Music, reading, sports & weekend plans',               emoji: '🔨', bg: '#DC2626', kw: ['book','read','music','game','sport','movie','walk','weekend','enjoy','free time','learn'] },
+  { id: 'work',      title: 'Work & Study',            desc: 'Meetings, tasks, plans & career growth',               emoji: '💼', bg: '#0284C7', kw: ['work','job','office','meeting','project','team','plan','email','finish','deadline','study'] },
+  { id: 'travel',    title: 'Travel & Directions',     desc: 'Cities, transport, trips & asking the way',            emoji: '✈️', bg: '#16A34A', badge: 'New', badgeCls: 'pill-new', kw: ['go','travel','city','street','train','bus','airport','flight','hotel','left','right','where'] },
+  { id: 'eating',    title: 'Eating Out & Shopping',   desc: 'Food, restaurants, prices & buying',                   emoji: '🍽️', bg: '#C026D3', kw: ['food','eat','drink','coffee','tea','price','buy','pay','store','shop','money','expensive','cheap'] },
+];
+
+const BADGES_DEF = [
+  { id: 'pioneer', name: 'Pioneer', target: 0, icon: '🛡️' },
+  { id: 'spark', name: 'Spark', target: 500, icon: '⚡', metric: 'pts' },
+  { id: 'novice', name: 'Novice', target: 2000, icon: '🌱', metric: 'pts' },
+  { id: 'trainee', name: 'Trainee', target: 5000, icon: '🎯', metric: 'pts' },
+  { id: 'regular', name: 'Regular', target: 10000, icon: '📅', metric: 'pts' },
+  { id: 'first-echo', name: 'First Echo', target: 10, icon: '🔊', metric: 'shadowPlays' },
+  { id: 'echo-century', name: 'Echo Century', target: 100, icon: '🎧', metric: 'shadowPlays' },
+  { id: 'first-recall', name: 'First Recall', target: 10, icon: '🧠', metric: 'recallRated' },
+  { id: 'sharp-ear', name: 'Sharp Ear', target: 1500, icon: '👂', metric: 'pts' },
+  { id: 'word-smith', name: 'Word Smith', target: 5000, icon: '✍️', metric: 'pts' },
+  { id: 'silver-tongue', name: 'Silver Tongue', target: 3500, icon: '💬', metric: 'pts' },
+  { id: 'marathon', name: 'Marathon Learner', target: 5000, icon: '🏃', metric: 'pts' },
+  { id: 'apprentice', name: 'Apprentice', target: 20000, icon: '📘', metric: 'pts' },
+  { id: 'dedicated', name: 'Dedicated', target: 100000, icon: '💎', metric: 'pts' },
+  { id: 'scholar', name: 'Scholar', target: 150000, icon: '🎓', metric: 'pts' },
+  { id: 'master', name: 'Master', target: 250000, icon: '👑', metric: 'pts' },
+  { id: 'grandmaster', name: 'Grandmaster', target: 300000, icon: '🔥', metric: 'pts' },
+];
+
+/* =========================================================
+   DATA LOADING (Android AssetManager OR fetch fallback)
+   ========================================================= */
+let META = null;
+const langCache = {}; // { dataKey: [4056 strings] }
+let availableDataKeys = new Set(['en']);
+
+function loadAssetText(relPath) {
+  if (window.AlinguaBridge && typeof window.AlinguaBridge.loadAsset === 'function') {
+    const raw = window.AlinguaBridge.loadAsset('www/' + relPath);
+    if (raw && raw.length > 0) return Promise.resolve(raw);
+  }
+  return fetch(relPath).then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  });
+}
+
+async function initMeta() {
+  try {
+    const raw = await loadAssetText('data/meta.json');
+    META = JSON.parse(raw);
+    // Optional manifest of bundled languages
+    try {
+      const mRaw = await loadAssetText('data/langs.json');
+      availableDataKeys = new Set(JSON.parse(mRaw));
+    } catch (_) {
+      availableDataKeys = new Set(LANGUAGES.map(l => l.dataKey));
+    }
+  } catch (e) {
+    console.error('Failed to load meta.json', e);
+    META = { totalSentences: 0, totalCategories: 0, categories: [] };
+  }
+}
+
+async function ensureLangLoaded(langCode) {
+  const info = getLang(langCode);
+  const dk = info.dataKey;
+  if (langCache[dk]) return langCache[dk];
+  try {
+    const raw = await loadAssetText(`data/lang_${dk}.json`);
+    const arr = JSON.parse(raw);
+    langCache[dk] = arr;
+    availableDataKeys.add(dk);
+    return arr;
+  } catch (e) {
+    console.warn(`Language pack missing: ${dk}`, e);
+    return null;
+  }
+}
+
+function isLangPackAvailable(langCode) {
+  const dk = getLang(langCode).dataKey;
+  return availableDataKeys.has(dk) || !!langCache[dk];
+}
+
+/* =========================================================
+   STATE & LOCALSTORAGE
+   ========================================================= */
+const STORAGE_KEY = 'alingua_v140_state';
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function defaultState() {
+  return {
+    theme: 'dark',
+    learningLang: 'en',
+    nativeLang: 'ar',
+    uiLangPref: 'auto', // 'auto' follows nativeLang!
+    dailyGoal: { mode: 'minutes', value: 10 },
+    smartReview: { limit: 20, source: 'all', level: 'beginner' },
+    reminders: true,
+    reminderTime: '20:00',
+    lessonsForMyIslands: true,
+    audio: { speed: 1.0, repeat: 1 },
+    srs: {},
+    favorites: [],
+    savedOffline: [],
+    customIslands: [],
+    savedSentences: [], // [{ id, text, trans, level }]
+    recentDecks: ['vb-a1-part-1'],
+    rememberChoice: {},
+    revealed: {},
+    messages: [
+      { id: 'm1', title: 'Welcome to Alingua 1.4', date: 'Today', body: 'All 4,056 Vocabulary Builder sentences across 20 CEFR categories (A1–C1) are loaded offline. Both Shadowing & Active Recall match your Learning & Native languages 1:1 with native Android audio!', read: false },
+    ],
+    stats: { points: 0, shadowPlays: 0, recallRated: 0, listeningSec: 0, practiceSec: 0, daily: {} }
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const p = JSON.parse(raw);
+    return Object.assign(defaultState(), p, {
+      dailyGoal: Object.assign(defaultState().dailyGoal, p.dailyGoal || {}),
+      smartReview: Object.assign(defaultState().smartReview, p.smartReview || {}),
+      audio: Object.assign(defaultState().audio, p.audio || {}),
+      stats: Object.assign(defaultState().stats, p.stats || { daily: {} }),
+      revealed: {}
+    });
+  } catch (e) { return defaultState(); }
+}
+
+let state = loadState();
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, state, { revealed: {} }))); } catch (e) {}
+}
+
+function ensureTodayBucket() {
+  const k = todayKey();
+  if (!state.stats.daily) state.stats.daily = {};
+  if (!state.stats.daily[k]) state.stats.daily[k] = { practiceSec: 0, listeningSec: 0, reps: 0, challengePts: 0, uniquePlayed: [], ratedIds: [] };
+  return state.stats.daily[k];
+}
+
+function getLang(code) { return LANGUAGES.find(l => l.code === code) || LANGUAGES[0]; }
+
+function t(key) {
+  const uiCode = getUILangCode(state.uiLangPref, state.nativeLang);
+  return (UI_STRINGS[uiCode] && UI_STRINGS[uiCode][key]) || UI_STRINGS.en[key] || key;
+}
+
+function applyThemeAndDir() {
+  let th = state.theme;
+  if (th === 'auto') th = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', th);
+  const uiCode = getUILangCode(state.uiLangPref, state.nativeLang);
+  const dir = (UI_STRINGS[uiCode] && UI_STRINGS[uiCode].dir) || 'ltr';
+  document.documentElement.setAttribute('dir', dir);
+  document.documentElement.setAttribute('lang', uiCode);
+  if (window.AlinguaBridge && typeof window.AlinguaBridge.setThemeColors === 'function') {
+    window.AlinguaBridge.setThemeColors(th === 'light' ? '#F3F6FB' : '#0B111E', th === 'light');
+  }
+}
+
+/* Routing & UI state */
+let nav = {
+  screen: 'home',
+  history: [],
+  homeTab: 'today',
+  statsTab: 'practice',
+  profileTab: 'settings',
+  chartMetric: 'reps',
+  chartRange: 7,
+  challengeRange: 7,
+  activeCat: null,
+  activeDeckId: null,
+  practiceMode: 'shadowing',
+  practiceSlice: 'lesson',
+  practiceLessonIdx: 0,
+  renderLimit: 40,
+  focusIdx: 0,
+  guideStep: 0,
+  search: '',
+  sortAZ: false,
+  openCEFR: { A1: true, A2: false, B1: false, B2: false },
+  playAllActive: false,
+  playingSentId: null,
+  challengeDiff: 'medium',
+  challengeQueue: [],
+  challengeIdx: 0,
+  challengePhase: 'build',
+  challengePicked: [],
+  challengeBank: [],
+  challengeFillOptions: [],
+  challengeFillPick: null,
+  challengeScore: 0,
+  challengeReveal: false,
+};
+let playAllTimer = null;
+
+/* =========================================================
+   DECKS & SENTENCE RESOLUTION (FIXED DUAL-LANGUAGE ENGINE!)
+   ========================================================= */
+function getGlobalText(idx, langCode) {
+  const info = getLang(langCode);
+  const arr = langCache[info.dataKey];
+  if (arr && arr[idx] !== undefined) return arr[idx];
+  return (langCache.en && langCache.en[idx]) || '';
+}
+
+function getSentenceLevel(idx) {
+  if (!META) return 'A1';
+  for (const c of META.categories) {
+    if (idx >= c.start && idx < c.start + c.count) return c.level;
+  }
+  return 'A1';
+}
+
+// Returns array of sentence descriptors: { id, gIdx?, custom?, level }
+function getVocabDecks() {
+  if (!META) return [];
+  return META.categories.map(c => ({
+    id: c.id, kind: 'vocab', section: c.section, group: c.group, level: c.level,
+    title: c.title, subtitle: c.subtitle, start: c.start, count: c.count, lessonSize: c.lessonSize || 20,
+    getIds: () => {
+      const out = [];
+      for (let i = c.start; i < c.start + c.count; i++) out.push(String(i));
+      return out;
+    }
+  }));
+}
+
+function getTopicIslandDeck(catId) {
+  const cat = ISLAND_CATEGORIES.find(c => c.id === catId);
+  if (!cat || !langCache.en) return null;
+  const kws = cat.kw.map(k => k.toLowerCase());
+  const matched = [];
+  for (let i = 0; i < langCache.en.length; i++) {
+    const low = langCache.en[i].toLowerCase();
+    if (kws.some(k => low.includes(k))) {
+      matched.push(String(i));
+      if (matched.length >= 100) break;
+    }
+  }
+  return {
+    id: `isl-${cat.id}`, kind: 'island', level: 'A1–B2',
+    title: cat.title, subtitle: cat.desc, count: matched.length, lessonSize: 20,
+    getIds: () => matched
+  };
+}
+
+function getDeck(deckId) {
+  if (deckId === '__smart_review__') {
+    const q = buildSmartReviewQueue();
+    return { id: '__smart_review__', kind: 'smart', title: t('smartReview'), count: q.items.length, lessonSize: 20, getIds: () => q.items };
+  }
+  if (deckId === 'my-saved-sentences') {
+    return { id: 'my-saved-sentences', kind: 'custom', title: 'Saved Sentences', count: state.savedSentences.length, lessonSize: 20, getIds: () => state.savedSentences.map(x => x.id) };
+  }
+  if (deckId && deckId.startsWith('isl-')) {
+    return getTopicIslandDeck(deckId.slice(4));
+  }
+  const v = getVocabDecks().find(d => d.id === deckId);
+  if (v) return v;
+  const cu = state.customIslands.find(d => d.id === deckId);
+  if (cu) return { id: cu.id, kind: 'custom', title: cu.title, subtitle: cu.meta || 'Custom Island', level: cu.level || 'A2', count: cu.sentences.length, lessonSize: 20, sentences: cu.sentences, getIds: () => cu.sentences.map(x => x.id) };
+  return getVocabDecks()[0];
+}
+
+function getCustomSentenceObj(sid) {
+  const s1 = state.savedSentences.find(x => x.id === sid);
+  if (s1) return s1;
+  for (const cu of state.customIslands) {
+    const s2 = cu.sentences.find(x => x.id === sid);
+    if (s2) return s2;
+  }
+  return null;
+}
+
+// THE CRITICAL FIX: 100% EXACT MATCH between prompt text, audio text, audio voice, and revealed translation!
+function resolvePromptAnswer(sid, mode) {
+  const learn = getLang(state.learningLang);
+  const nat = getLang(state.nativeLang);
+
+  // Check if numeric global CSV sentence ID (0..4055)
+  if (/^\d+$/.test(String(sid))) {
+    const idx = Number(sid);
+    const targetTxt = getGlobalText(idx, state.learningLang);
+    const nativeTxt = getGlobalText(idx, state.nativeLang);
+    const sameLang = learn.dataKey === nat.dataKey;
+    const lvl = getSentenceLevel(idx);
+
+    if (mode === 'shadowing') {
+      return {
+        prompt: targetTxt,
+        promptDir: learn.rtl ? 'rtl' : 'ltr',
+        answer: sameLang ? `${learn.name} · ${lvl}` : nativeTxt,
+        answerDir: sameLang ? 'ltr' : (nat.rtl ? 'rtl' : 'ltr'),
+        audioText: targetTxt,
+        audioVoice: learn.voice,
+        level: lvl,
+        targetTxt,
+        nativeTxt: sameLang ? targetTxt : nativeTxt
+      };
+    }
+    // Active Recall: Native FIRST -> reveal Target + speak Target!
+    return {
+      prompt: sameLang ? maskSentence(targetTxt) : nativeTxt,
+      promptDir: sameLang ? (learn.rtl ? 'rtl' : 'ltr') : (nat.rtl ? 'rtl' : 'ltr'),
+      answer: targetTxt,
+      answerDir: learn.rtl ? 'rtl' : 'ltr',
+      audioText: targetTxt,
+      audioVoice: learn.voice,
+      level: lvl,
+      targetTxt,
+      nativeTxt: sameLang ? targetTxt : nativeTxt
+    };
+  }
+
+  // Custom sentence object
+  const c = getCustomSentenceObj(sid);
+  if (!c) return { prompt: '', promptDir: 'ltr', answer: '', answerDir: 'ltr', audioText: '', audioVoice: learn.voice, level: 'A2', targetTxt: '', nativeTxt: '' };
+  if (mode === 'shadowing') {
+    return { prompt: c.en, promptDir: 'ltr', answer: c.ar, answerDir: 'rtl', audioText: c.en, audioVoice: 'en-US', level: c.l || 'A2', targetTxt: c.en, nativeTxt: c.ar };
+  }
+  return { prompt: c.ar, promptDir: 'rtl', answer: c.en, answerDir: 'ltr', audioText: c.en, audioVoice: 'en-US', level: c.l || 'A2', targetTxt: c.en, nativeTxt: c.ar };
+}
+
+function maskSentence(txt) {
+  const words = txt.split(/\s+/);
+  if (words.length <= 2) return words[0] + ' ___';
+  return words.map((w, i) => (i === 0 ? w : (i % 2 === 1 ? '___' : w))).join(' ');
+}
+
+/* =========================================================
+   SRS ENGINE (Separate per sentence × mode × learningLang!)
+   ========================================================= */
+function srsKey(sid, mode) { return `${state.learningLang}:${sid}:${mode}`; }
+function getSRS(sid, mode) { return state.srs[srsKey(sid, mode)] || null; }
+
+function computeNextReview(prev, rating) {
+  const now = Date.now(), DAY = 86400000;
+  let interval = prev?.interval || 0;
+  let ease = prev?.ease || 2.5;
+  const reps = (prev?.reps || 0) + 1;
+  if (rating === 1) { interval = 0.01; ease = Math.max(1.3, ease - 0.3); }
+  else if (rating === 2) { interval = 0.5; ease = Math.max(1.3, ease - 0.15); }
+  else if (rating === 3) { interval = Math.max(1, Math.round(interval * 1.2 || 1)); }
+  else if (rating === 4) { interval = Math.max(3, Math.round(interval * ease || 3)); ease = Math.min(3.0, ease + 0.05); }
+  else if (rating === 5) { interval = Math.max(7, Math.round(interval * ease * 1.3 || 7)); ease = Math.min(3.2, ease + 0.15); }
+  return { rating, interval, ease, reps, due: now + interval * DAY, lastPlayed: now, mastered: rating === 5 };
+}
+
+function rateSentence(sid, mode, rating) {
+  state.srs[srsKey(sid, mode)] = computeNextReview(getSRS(sid, mode), rating);
+  const tb = ensureTodayBucket();
+  if (!tb.ratedIds.includes(sid)) tb.ratedIds.push(sid);
+  tb.reps += 1;
+  tb.practiceSec += 18; state.stats.practiceSec += 18;
+  const pts = rating === 5 ? 12 : rating >= 3 ? 6 : 3;
+  state.stats.points += pts;
+  if (mode === 'recall') state.stats.recallRated += 1;
+  saveState();
+  showToast(rating === 5 ? `★5 ${t('master')}! +${pts} pts` : `★${rating} · +${pts} pts`);
+}
+
+function getDeckProgress(deck) {
+  const ids = deck.getIds ? deck.getIds() : [];
+  const total = ids.length || 1;
+  let sh5 = 0, rc5 = 0;
+  for (let i = 0; i < ids.length; i++) {
+    if (getSRS(ids[i], 'shadowing')?.rating === 5) sh5++;
+    if (getSRS(ids[i], 'recall')?.rating === 5) rc5++;
+  }
+  return { total: ids.length, sh5, rc5, shPct: Math.round((sh5 / total) * 100), rcPct: Math.round((rc5 / total) * 100) };
+}
+
+function matchesLevel(lvl, filter) {
+  if (filter === 'all') return true;
+  if (filter === 'beginner') return lvl === 'A1' || lvl === 'A2';
+  if (filter === 'intermediate') return lvl === 'B1' || lvl === 'B2';
+  if (filter === 'advanced') return lvl === 'C1' || lvl === 'C2';
+  return true;
+}
+
+function buildSmartReviewQueue() {
+  const now = Date.now();
+  const limit = state.smartReview.limit || 20;
+  const poolIds = [];
+  if (state.smartReview.source === 'collection') {
+    state.customIslands.forEach(c => c.sentences.forEach(x => poolIds.push({ id: x.id, level: x.l || 'A2' })));
+    state.savedSentences.forEach(x => poolIds.push({ id: x.id, level: x.l || 'A2' }));
+  } else if (state.smartReview.source === 'favorites') {
+    state.favorites.forEach(did => {
+      const d = getDeck(did);
+      if (d) d.getIds().forEach(id => poolIds.push({ id, level: getSentenceLevel(Number(id)) }));
+    });
+  } else if (META) {
+    META.categories.forEach(c => {
+      for (let i = c.start; i < c.start + c.count; i++) poolIds.push({ id: String(i), level: c.level });
+    });
+  }
+
+  const due = [], fresh = [];
+  for (let i = 0; i < poolIds.length; i++) {
+    const p = poolIds[i];
+    const rec = getSRS(p.id, nav.practiceMode) || getSRS(p.id, 'shadowing');
+    if (rec && rec.rating < 5 && rec.due <= now) due.push({ id: p.id, r: rec.rating, due: rec.due });
+    else if (!rec && matchesLevel(p.level, state.smartReview.level) && fresh.length < limit) fresh.push(p.id);
+  }
+  due.sort((a, b) => a.r - b.r || a.due - b.due);
+  const dueIds = due.slice(0, limit).map(x => x.id);
+  const need = Math.max(0, limit - dueIds.length);
+  let items = [...dueIds, ...fresh.slice(0, need)];
+  if (!items.length && poolIds.length) items = poolIds.slice(0, limit).map(x => x.id);
+  const tb = ensureTodayBucket();
+  const ratedCount = items.filter(id => tb.ratedIds.includes(id)).length;
+  return { items, dueCount: dueIds.length, newCount: Math.min(need, fresh.length), ratedCount };
+}
+
+/* =========================================================
+   TTS ENGINE (NATIVE ANDROID TTS + WEB SPEECH FALLBACK!)
+   ========================================================= */
+let ttsCallbacks = {};
+let ttsCounter = 0;
+
+window.__onNativeTTSEnd = function(uttId) {
+  const cb = ttsCallbacks[uttId];
+  delete ttsCallbacks[uttId];
+  if (cb) cb();
+};
+
+function speakText(text, voiceTag, onEnd = null, sid = null) {
+  if (!text) { if (onEnd) onEnd(); return; }
+  const id = 'utt_' + (++ttsCounter);
+  const rate = state.audio.speed || 1.0;
+
+  if (sid) {
+    const tb = ensureTodayBucket();
+    tb.reps += 1; tb.listeningSec += 4; tb.practiceSec += 5;
+    state.stats.listeningSec += 4; state.stats.practiceSec += 5; state.stats.shadowPlays += 1;
+    if (!tb.uniquePlayed.includes(sid)) tb.uniquePlayed.push(sid);
+    saveState();
+  }
+
+  if (window.AlinguaBridge && typeof window.AlinguaBridge.speak === 'function') {
+    ttsCallbacks[id] = () => {
+      if (nav.playingSentId === sid) nav.playingSentId = null;
+      if (onEnd) onEnd();
+    };
+    window.AlinguaBridge.speak(text, voiceTag || 'en-US', rate, id);
+    return;
+  }
+
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = voiceTag || 'en-US';
+      u.rate = rate;
+      u.onend = () => { if (nav.playingSentId === sid) nav.playingSentId = null; if (onEnd) onEnd(); };
+      u.onerror = () => { if (onEnd) onEnd(); };
+      window.speechSynthesis.speak(u);
+    } else if (onEnd) {
+      setTimeout(onEnd, 700);
+    }
+  } catch (e) { if (onEnd) setTimeout(onEnd, 700); }
+}
+
+function stopSpeechAll() {
+  nav.playAllActive = false;
+  nav.playingSentId = null;
+  clearTimeout(playAllTimer);
+  ttsCallbacks = {};
+  if (window.AlinguaBridge && typeof window.AlinguaBridge.stopSpeech === 'function') {
+    window.AlinguaBridge.stopSpeech();
+  } else if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+/* Android Hardware Back Button */
+window.__onAndroidBack = function() {
+  const mb = document.getElementById('modal-backdrop');
+  if (mb && mb.classList.contains('open')) { closeModal(); return true; }
+  if (nav.screen === 'focus' || nav.screen === 'challenge') { go(nav.activeDeckId === '__smart_review__' ? 'home' : 'practice'); return true; }
+  if (nav.screen === 'practice') { stopSpeechAll(); go(nav.activeDeckId === '__smart_review__' ? 'home' : 'mode-picker'); return true; }
+  if (nav.screen === 'mode-picker') { go('vocab-builder'); return true; }
+  if (['vocab-builder','islands','my-collections','favorites'].includes(nav.screen)) { go('library'); return true; }
+  if (nav.screen === 'badges') { go('stats'); return true; }
+  if (['messages','offline'].includes(nav.screen)) { go('profile'); return true; }
+  if (nav.screen !== 'home') { go('home'); return true; }
+  return false;
+};
+
+/* Helpers */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function dismissSplash() { const sp = document.getElementById('splash'); if (sp) sp.classList.add('hide'); }
+function esc(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function unreadCount() { return state.messages.filter(m => !m.read).length; }
+
+const IC = {
+  home: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>`,
+  lib: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h2v16.5"/><path d="M10 19.5V4h4v15.5"/><path d="M16 19.5V6l4-1v14.5"/><path d="M3 19.5h18"/></svg>`,
+  guide: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.8 2.1c-.8.5-1.3 1-1.3 1.9" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>`,
+  stats: `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="16" y="9" width="4" height="11" rx="1"/></svg>`,
+  profile: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>`,
+  mail: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>`,
+  speaker: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12z"/></svg>`,
+  bookmark: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 4h12v16l-6-4-6 4V4z"/></svg>`,
+  gear: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`,
+  target: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`,
+};
+
+/* =========================================================
+   NAVIGATION & RENDER
+   ========================================================= */
+function go(screen, opts = {}) {
+  if (nav.playAllActive && screen !== 'practice') stopSpeechAll();
+  Object.assign(nav, { screen }, opts);
+  if (screen === 'practice') nav.renderLimit = 40;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderBottomNav() {
+  const nb = document.getElementById('bottom-nav');
+  if (nav.screen === 'focus' || nav.screen === 'challenge') { nb.style.display = 'none'; return; }
+  nb.style.display = 'flex';
+  const activeTab = (['vocab-builder','islands','my-collections','favorites','mode-picker','practice'].includes(nav.screen))
+    ? 'library'
+    : (nav.screen === 'badges' ? 'stats' : (['messages','offline'].includes(nav.screen) ? 'profile' : nav.screen));
+  const tabs = [
+    { id: 'home', label: t('navHome'), icon: IC.home },
+    { id: 'library', label: t('navLibrary'), icon: IC.lib },
+    { id: 'guide', label: t('navGuide'), icon: IC.guide },
+    { id: 'stats', label: t('navStats'), icon: IC.stats },
+    { id: 'profile', label: t('navProfile'), icon: IC.profile },
+  ];
+  nb.innerHTML = tabs.map(tb => `
+    <button class="nav-btn ${activeTab===tb.id?'active':''}" onclick="go('${tb.id}')">
+      <div class="nav-icon-wrap">${tb.icon}</div><span>${tb.label}</span>
+    </button>
+  `).join('');
+}
+
+function render() {
+  applyThemeAndDir();
+  const root = document.getElementById('view-root');
+  const pb = document.getElementById('practice-bottom-root');
+  pb.innerHTML = ''; root.className = '';
+
+  if (['vocab-builder','islands','my-collections','favorites'].includes(nav.screen)) root.classList.add('no-pad');
+  else if (nav.screen === 'practice') root.classList.add('practice-pad');
+  else if (nav.screen === 'focus' || nav.screen === 'challenge') root.classList.add('full-pad');
+
+  switch (nav.screen) {
+    case 'home': root.innerHTML = renderHome(); break;
+    case 'library': root.innerHTML = renderLibrary(); break;
+    case 'guide': root.innerHTML = renderGuidePage(); break;
+    case 'stats': root.innerHTML = renderStats(); break;
+    case 'profile': root.innerHTML = renderProfile(); break;
+    case 'vocab-builder': root.innerHTML = renderVocabBuilder(); break;
+    case 'islands': root.innerHTML = renderIslandsCategories(); break;
+    case 'my-collections': root.innerHTML = renderMyCollections(); break;
+    case 'favorites': root.innerHTML = renderFavorites(); break;
+    case 'mode-picker': root.innerHTML = renderModePicker(); break;
+    case 'practice': root.innerHTML = renderPracticeView(); pb.innerHTML = renderPracticeStickyBar(); break;
+    case 'focus': root.innerHTML = renderFocusMode(); break;
+    case 'challenge': root.innerHTML = renderChallengeMode(); break;
+    case 'badges': root.innerHTML = renderBadges(); break;
+    case 'messages': root.innerHTML = renderMessages(); break;
+    case 'offline': root.innerHTML = renderOffline(); break;
+    default: root.innerHTML = renderHome();
+  }
+  renderBottomNav();
+}
+
+/* =========================================================
+   HOME
+   ========================================================= */
+function getGoalProgress() {
+  const tb = ensureTodayBucket();
+  if (state.dailyGoal.mode === 'sentences') {
+    const cur = tb.uniquePlayed.length, target = state.dailyGoal.value;
+    return { cur, target, unit: t('sentences'), pct: Math.min(100, Math.round((cur / target) * 100)) };
+  }
+  const cur = Math.floor(tb.practiceSec / 60), target = state.dailyGoal.value;
+  return { cur, target, unit: t('min'), pct: Math.min(100, Math.round((cur / target) * 100)) };
+}
+
+function renderHome() {
+  const lang = getLang(state.learningLang);
+  const goal = getGoalProgress();
+  const q = buildSmartReviewQueue();
+  const unread = unreadCount();
+  const ringR = 31, circ = 2 * Math.PI * ringR, offset = circ * (1 - goal.pct / 100);
+  const done = goal.pct >= 100;
+  const levelLabel = { all: t('allLevels'), beginner: t('beginner'), intermediate: t('intermediate'), advanced: t('advanced') }[state.smartReview.level];
+  const recentList = state.recentDecks.map(id => getDeck(id)).filter(Boolean);
+
+  return `<div class="screen-anim">
+    <div class="topbar">
+      <button class="lang-chip" onclick="openLanguageModal('learning')">
+        <span class="flag">${lang.flag}</span><span>${esc(lang.name)}</span>
+        <span style="font-size:12px;color:var(--text-2)">▾</span>
+      </button>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="shield-pill" onclick="go('badges')">🛡️ ${state.stats.points}</button>
+        <button class="icon-btn" onclick="go('messages')">${IC.mail}${unread?`<span class="badge-dot">${unread}</span>`:''}</button>
+      </div>
+    </div>
+
+    <div class="seg-wrap">
+      <button class="seg-btn ${nav.homeTab==='today'?'active':''}" onclick="nav.homeTab='today';render()">${t('today')}</button>
+      <button class="seg-btn ${nav.homeTab==='lessons'?'active':''}" onclick="nav.homeTab='lessons';render()">${t('lessons')}</button>
+    </div>
+
+    ${nav.homeTab === 'lessons' ? `
+      <div class="card" style="margin-bottom:14px">
+        <div class="h3" style="margin-bottom:4px">${t('recentLessons')}</div>
+        <div class="sub" style="margin-bottom:12px">${t('jumpBack')}</div>
+        ${recentList.map(d => {
+          const p = getDeckProgress(d);
+          return `<button class="deck-item-row" style="margin-bottom:8px" onclick="openDeck('${d.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>${esc(d.title)}</strong>
+              <span class="pill-tag pill-level">${esc(d.level || 'A1')}</span>
+            </div>
+            <div class="muted">◦ ${t('shadowing')} ${p.shPct}% · ◦ ${t('recall')} ${p.rcPct}% · ${p.total} ${t('sentences')}</div>
+            <div class="deck-cta">${t('continueBtn')} →</div>
+          </button>`;
+        }).join('')}
+        <button class="btn btn-ghost" onclick="go('library')">${t('browseLib')} →</button>
+      </div>
+    ` : `
+      <div class="card goal-card" onclick="openGoalModal()" style="cursor:pointer">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 76 76">
+            <circle cx="38" cy="38" r="${ringR}" fill="none" stroke="var(--surface-3)" stroke-width="6.5"/>
+            <circle cx="38" cy="38" r="${ringR}" fill="none" stroke="${done?'#2DD4BF':'#5B9DF9'}" stroke-width="6.5" stroke-linecap="round"
+              stroke-dasharray="${circ}" stroke-dashoffset="${offset}" style="transition:stroke-dashoffset 0.5s ease"/>
+          </svg>
+          <div class="ring-pct" style="color:${done?'#2DD4BF':'var(--text)'}">${goal.pct}%</div>
+        </div>
+        <div class="goal-meta">
+          <div class="goal-kicker">${t('dailyGoal')} <span style="font-size:13px">✎</span></div>
+          <div class="goal-val">${goal.cur} / ${goal.target} ${goal.unit}</div>
+          <div class="sub">${done ? t('goalReached') : t('practiceCounts')}</div>
+        </div>
+        <button class="help-circle" onclick="event.stopPropagation();openGoalHelp()">?</button>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="sr-head">
+          <div class="sr-title"><span style="color:#FBBF24">★</span> ${t('smartReview')}</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button style="color:var(--blue);font-size:16px" onclick="openSmartReviewModal()">✎</button>
+            <button class="help-circle" onclick="openSmartReviewHelp()">?</button>
+          </div>
+        </div>
+        <div class="sr-stats">
+          <span style="color:var(--orange)">${q.dueCount} ${t('review')}</span>
+          <span style="color:var(--text-muted)">·</span>
+          <span style="color:var(--blue)">${q.newCount} ${t('newLabel')}</span>
+          <span style="color:var(--text-muted)">·</span>
+          <button class="level-pill" onclick="openLevelModal()">${levelLabel} <span style="font-size:11px">▾</span></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <button class="btn btn-blue" onclick="startSmartReview('shadowing')">
+            ▶ ${q.ratedCount > 0 ? `${t('continueBtn')} · ${q.ratedCount}/${q.items.length} ${t('rated')}` : t('startBtn')}
+          </button>
+          <button class="btn btn-gold-outline" onclick="startChallenge('__smart_review__')">✨ ${t('challengeBtn')}</button>
+        </div>
+      </div>
+
+      <button class="card" style="width:100%;text-align:start;margin-bottom:14px" onclick="go('library')">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="h2">${t('library')}</div>
+            <div class="sub">${t('libPreviewSub')}</div>
+          </div>
+          <span style="color:var(--text-2);font-size:20px">›</span>
+        </div>
+        <div class="shelf-preview">
+          <div class="mini-book" style="width:48px;height:52px;background:linear-gradient(160deg,#E11D48,#9F1239)">★</div>
+          <div class="mini-book" style="width:58px;height:66px;background:linear-gradient(160deg,#8B5CF6,#5B21B6)">📖</div>
+          <div class="mini-book" style="width:46px;height:50px;background:linear-gradient(160deg,#3B82F6,#1D4ED8)">🗺️</div>
+          <div class="mini-book" style="width:54px;height:62px;background:linear-gradient(160deg,#F97316,#C2410C)">🗂️</div>
+          <div class="mini-book" style="width:44px;height:48px;background:linear-gradient(160deg,#14B8A6,#0F766E)">👥</div>
+          <div style="width:7px;height:28px;background:var(--text-muted);border-radius:2px;margin-inline-start:3px;opacity:0.5"></div>
+        </div>
+      </button>
+
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="icon-btn" style="color:var(--gold)">★</div>
+          <div>
+            <div style="font-weight:800;font-size:15px">Alingua · ${t('freePlan')}</div>
+            <div class="muted">${META ? META.totalSentences : 4056} ${t('sentences')} · ${availableDataKeys.size} ${t('languages')}</div>
+          </div>
+        </div>
+        <span class="pill-tag pill-level">Offline ✓</span>
+      </div>
+    `}
+  </div>`;
+}
+
+/* =========================================================
+   LIBRARY
+   ========================================================= */
+function renderLibrary() {
+  const unread = unreadCount();
+  return `<div class="screen-anim">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+      <div><h1 class="h1">${t('library')}</h1><div class="sub">${t('libSub')}</div></div>
+      <div style="display:flex;gap:8px">
+        <button class="help-circle" onclick="open4StepsModal()" style="width:36px;height:36px">?</button>
+        <button class="icon-btn" onclick="go('messages')">${IC.mail}${unread?`<span class="badge-dot">${unread}</span>`:''}</button>
+      </div>
+    </div>
+
+    <button class="book-card-wide" onclick="go('favorites')">
+      <div class="book-spine-lg" style="background:linear-gradient(160deg,#E11D48,#9F1239);font-size:26px">
+        <span style="position:absolute;top:-2px;right:10px;color:#FBBF24;font-size:18px">▮</span>★
+      </div>
+      <div style="flex:1">
+        <div class="h2">${t('favorites')}</div>
+        <div class="sub">${state.favorites.length ? `${state.favorites.length} ★` : t('favSub')}</div>
+      </div>
+      <span style="color:#E11D48;font-size:20px">›</span>
+    </button>
+
+    <div class="library-grid">
+      <button class="book-tile purple" onclick="go('vocab-builder')">
+        <div style="font-size:22px">📖</div>
+        <div><div class="bt-title">${t('vocabBuilder')}</div><div class="bt-desc">${t('vocabSub')}</div></div>
+      </button>
+      <button class="book-tile blue" onclick="go('islands')">
+        <div style="font-size:22px">🗺️</div>
+        <div><div class="bt-title">${t('langIslands')}</div><div class="bt-desc">${t('islandsSub')}</div></div>
+      </button>
+      <button class="book-tile orange" onclick="go('my-collections')">
+        <div style="font-size:22px">🗂️</div>
+        <div><div class="bt-title">${t('myCollections')}</div><div class="bt-desc">${t('myColSub')}</div></div>
+      </button>
+      <button class="book-tile teal" onclick="showToast('${t('comingSoon')}')">
+        <span class="pill-beta">BETA</span>
+        <div style="font-size:22px">👥</div>
+        <div><div class="bt-title">${t('community')}</div><div class="bt-desc">${t('comSub')}</div></div>
+      </button>
+    </div>
+
+    <button class="coming-row" onclick="showToast('${t('dialogs')} — ${t('comingSoon')}')">
+      <div class="book-spine-lg" style="width:46px;height:56px;background:#2E5288;font-size:20px">💬</div>
+      <div style="flex:1"><div class="h3">${t('dialogs')}</div><div class="muted">${t('comingSoon')}</div></div>
+      <span class="coming-pill">${t('comingSoon')}</span>
+    </button>
+    <button class="coming-row" onclick="showToast('${t('stories')} — ${t('comingSoon')}')">
+      <div class="book-spine-lg" style="width:46px;height:56px;background:#593D9B;font-size:20px">📄</div>
+      <div style="flex:1"><div class="h3">${t('stories')}</div><div class="muted">${t('comingSoon')}</div></div>
+      <span class="coming-pill">${t('comingSoon')}</span>
+    </button>
+  </div>`;
+}
+
+/* =========================================================
+   VOCABULARY BUILDER (EXACT 20 CSV CATEGORIES, 4,056 SENTENCES)
+   ========================================================= */
+function renderVocabBuilder() {
+  const lang = getLang(state.learningLang);
+  const allV = getVocabDecks();
+  const renderGroupAcc = (code, color, desc) => {
+    const decks = allV.filter(d => d.group === code);
+    const totalSents = decks.reduce((a, b) => a + b.count, 0);
+    const open = !!nav.openCEFR[code];
+    return `<div class="cefr-group">
+      <button class="cefr-head" onclick="nav.openCEFR['${code}']=!nav.openCEFR['${code}'];render()">
+        <div class="cefr-badge" style="background:${color}">${code}</div>
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:16px">${code} <span class="muted">(${decks.length} parts)</span></div>
+          <div class="muted">${desc} · ${totalSents} ${t('sentences')}</div>
+        </div>
+        <span style="color:var(--text-2);font-size:16px">${open?'▴':'▾'}</span>
+      </button>
+      ${open ? `<div class="cefr-body">
+        ${decks.map(d => {
+          const p = getDeckProgress(d);
+          const fav = state.favorites.includes(d.id);
+          return `<button class="deck-item" onclick="openDeck('${d.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>${esc(d.title)}</strong>
+              <button onclick="event.stopPropagation();toggleFav('${d.id}')" style="font-size:17px;color:${fav?'#FBBF24':'var(--text-muted)'}">${fav?'★':'☆'}</button>
+            </div>
+            <div class="muted">${d.count} ${t('sentences')} · ${Math.ceil(d.count/20)} ${t('lessons')}</div>
+            <div class="muted">◦ ${t('shadowing')} ${p.shPct}% · ◦ ${t('recall')} ${p.rcPct}%</div>
+            <div class="deck-cta">${(p.sh5||p.rc5)?t('continueBtn'):t('startBtn')} · ${t('lesson')} 1 →</div>
+          </button>`;
+        }).join('')}
+      </div>` : ''}
+    </div>`;
+  };
+
+  const renderStandalone = (d) => {
+    if (!d) return '';
+    const p = getDeckProgress(d);
+    const fav = state.favorites.includes(d.id);
+    const color = d.section === 'beginner' ? '#10B981' : (d.section === 'intermediate' ? '#EAB308' : '#F87171');
+    return `<button class="deck-item-row" onclick="openDeck('${d.id}')">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="cefr-badge" style="width:34px;height:34px;background:rgba(255,255,255,0.06);color:${color};font-size:15px">📖</div>
+        <strong style="font-size:15px;flex:1">${esc(d.title)}</strong>
+        <button onclick="event.stopPropagation();toggleFav('${d.id}')" style="font-size:18px;color:${fav?'#FBBF24':'var(--text-muted)'}">${fav?'★':'☆'}</button>
+      </div>
+      <div class="sub">${esc(d.subtitle)}</div>
+      <div class="muted">◦ ${t('shadowing')} ${p.shPct}% · ◦ ${t('recall')} ${p.rcPct}% · ${d.count} ${t('sentences')}</div>
+      <div class="deck-cta">${(p.sh5||p.rc5)?t('continueBtn'):t('startBtn')} · ${t('lesson')} 1 →</div>
+    </button>`;
+  };
+
+  const begStandalone = allV.filter(d => d.section === 'beginner' && d.group === 'standalone');
+  const intStandalone = allV.filter(d => d.section === 'intermediate' && d.group === 'standalone');
+  const advStandalone = allV.filter(d => d.section === 'advanced');
+
+  return `<div class="screen-anim">
+    <div class="hero-banner purple">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hero-back" onclick="go('library')">‹</button>
+        <div>
+          <div class="h2" style="font-size:21px">${t('vocabBuilder')}</div>
+          <div style="font-size:13px;opacity:0.9">${t('vocabSub')}</div>
+          <div style="font-size:11px;opacity:0.85;margin-top:4px">▤ ${allV.length} categories · ${META?META.totalSentences:4056} ${t('sentences')}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2">
+        <span class="flag">${lang.flag}</span>
+        <button class="hero-back" onclick="open4StepsModal()" style="width:30px;height:30px;font-size:14px">?</button>
+      </div>
+    </div>
+
+    <div style="padding:0 14px">
+      <div class="tier-head">
+        <div class="tier-title"><span class="dot" style="background:#34D399"></span> ${t('beginner')}</div>
+        <span class="muted">9 categories</span>
+      </div>
+      ${renderGroupAcc('A1', '#10B981', 'Fundamental sentences')}
+      ${renderGroupAcc('A2', '#22C55E', 'Everyday vocabulary')}
+      ${begStandalone.map(renderStandalone).join('')}
+
+      <div class="tier-head">
+        <div class="tier-title"><span class="dot" style="background:#FBBF24"></span> ${t('intermediate')}</div>
+        <span class="muted">10 categories</span>
+      </div>
+      ${renderGroupAcc('B1', '#EAB308', 'Functional language')}
+      ${renderGroupAcc('B2', '#F97316', 'Versatile fluency')}
+      ${intStandalone.map(renderStandalone).join('')}
+
+      <div class="tier-head">
+        <div class="tier-title"><span class="dot" style="background:#F87171"></span> ${t('advanced')}</div>
+        <span class="muted">1 category</span>
+      </div>
+      ${advStandalone.map(renderStandalone).join('')}
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   LANGUAGE ISLANDS (Smart topic slices from your 4,056 CSV!)
+   ========================================================= */
+function renderIslandsCategories() {
+  const lang = getLang(state.learningLang);
+  return `<div class="screen-anim">
+    <div class="hero-banner blue">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hero-back" onclick="go('library')">‹</button>
+        <div>
+          <div class="h2" style="font-size:21px">${t('langIslands')}</div>
+          <div style="font-size:13px;opacity:0.92">${t('islandsSub')}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2">
+        <span class="flag">${lang.flag}</span>
+        <button class="hero-back" onclick="openImportModal()" style="width:30px;height:30px;font-size:16px">+</button>
+      </div>
+    </div>
+
+    <div style="padding:0 14px">
+      <div class="card" style="margin-bottom:12px;border-color:rgba(96,165,250,0.4)">
+        <div class="sub">${t('islandHint')}</div>
+      </div>
+      ${ISLAND_CATEGORIES.map(c => {
+        const d = getTopicIslandDeck(c.id);
+        return `<button class="island-cat" onclick="openDeck('isl-${c.id}')">
+          <div class="cat-icon" style="background:${c.bg}">${c.emoji}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+              <strong style="font-size:16px">${esc(c.title)}</strong>
+              ${c.badge ? `<span class="pill-tag ${c.badgeCls}">${c.badge}</span>` : ''}
+            </div>
+            <div class="sub" style="margin-top:2px">${esc(c.desc)}</div>
+            <div class="muted" style="margin-top:5px">🏆 ${d ? d.count : 0} ${t('sentences')}</div>
+          </div>
+          <span style="color:var(--text-2);font-size:19px">›</span>
+        </button>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   MY COLLECTIONS & FAVORITES
+   ========================================================= */
+function renderMyCollections() {
+  const lang = getLang(state.learningLang);
+  let items = [...state.customIslands];
+  if (state.savedSentences.length) {
+    items.unshift({ id: 'my-saved-sentences', title: 'Saved Sentences', meta: 'Saved from lessons', count: state.savedSentences.length });
+  }
+  return `<div class="screen-anim">
+    <div class="hero-banner amber">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hero-back" onclick="go('library')">‹</button>
+        <div>
+          <div class="h2" style="font-size:21px">${t('myCollections')}</div>
+          <div style="font-size:13px;opacity:0.92">${t('myColSub')}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;position:relative;z-index:2">
+        <span class="flag">${lang.flag}</span>
+        <button class="hero-back" onclick="openImportModal()" style="width:30px;height:30px;font-size:16px">+</button>
+      </div>
+    </div>
+    <div style="padding:0 14px">
+      <button class="import-dashed" onclick="openImportModal()">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--blue-bg);color:var(--blue);font-size:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0">+</div>
+        <div style="flex:1"><div class="h3">${t('importNew')}</div><div class="sub">${t('importDesc')}</div></div>
+        <span style="color:var(--text-2);font-size:19px">›</span>
+      </button>
+      ${items.length ? items.map(d => `
+        <button class="deck-item-row" onclick="openDeck('${d.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:15px">${esc(d.title)}</strong>
+            ${d.id!=='my-saved-sentences'?`<button onclick="event.stopPropagation();deleteCustomIsland('${d.id}')" style="color:var(--red);font-size:13px">🗑</button>`:''}
+          </div>
+          <div class="muted">${d.sentences ? d.sentences.length : d.count} ${t('sentences')}</div>
+          <div class="deck-cta">${t('startBtn')} →</div>
+        </button>`).join('') : `<div style="text-align:center;color:var(--text-muted);padding:34px 10px">${t('noTopics')}</div>`}
+    </div>
+  </div>`;
+}
+
+function renderFavorites() {
+  const favDecks = state.favorites.map(id => getDeck(id)).filter(Boolean);
+  return `<div class="screen-anim">
+    <div class="hero-banner" style="background:linear-gradient(135deg,#E11D48,#9F1239)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hero-back" onclick="go('library')">‹</button>
+        <div><div class="h2" style="font-size:21px">${t('favorites')}</div><div style="font-size:13px;opacity:0.9">${t('favSub')}</div></div>
+      </div>
+      <span style="font-size:24px">★</span>
+    </div>
+    <div style="padding:0 14px">
+      ${favDecks.length ? favDecks.map(d => {
+        const p = getDeckProgress(d);
+        return `<button class="deck-item-row" onclick="openDeck('${d.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${esc(d.title)}</strong>
+            <button onclick="event.stopPropagation();toggleFav('${d.id}')" style="color:#FBBF24;font-size:19px">★</button>
+          </div>
+          <div class="muted">${p.total} ${t('sentences')} · ${t('shadowing')} ${p.shPct}% · ${t('recall')} ${p.rcPct}%</div>
+          <div class="deck-cta">${t('startBtn')} →</div>
+        </button>`;
+      }).join('') : `<div class="card" style="text-align:center;padding:28px 16px"><div style="font-size:32px;margin-bottom:8px">☆</div><div class="sub" style="margin-bottom:14px">${t('favSub')}</div><button class="btn btn-blue btn-sm" onclick="go('vocab-builder')">${t('vocabBuilder')}</button></div>`}
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   MODE PICKER & LESSON MAP (20 sentences per thematic lesson)
+   ========================================================= */
+function openDeck(deckId) {
+  if (!state.recentDecks.includes(deckId) && deckId !== '__smart_review__') {
+    state.recentDecks.unshift(deckId);
+    state.recentDecks = state.recentDecks.slice(0, 6);
+    saveState();
+  }
+  nav.activeDeckId = deckId;
+  nav.practiceLessonIdx = 0;
+  nav.practiceSlice = state.rememberChoice[deckId] || 'lesson';
+  if (state.rememberChoice[deckId]) go('practice', { activeDeckId: deckId });
+  else go('mode-picker', { activeDeckId: deckId });
+}
+
+function renderModePicker() {
+  const deck = getDeck(nav.activeDeckId);
+  if (!deck) return renderLibrary();
+  const ids = deck.getIds();
+  const p = getDeckProgress(deck);
+  const chunk = deck.lessonSize || 20;
+  const lessonCount = Math.max(1, Math.ceil(ids.length / chunk));
+  const remember = !!state.rememberChoice[deck.id];
+
+  return `<div class="screen-anim">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <button class="icon-btn-sq" onclick="go(deckBackTarget('${deck.id}'))">‹</button>
+        <div style="min-width:0">
+          <div class="h2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(deck.title)}</div>
+          <div class="muted">${p.total} ${t('sentences')} · ${lessonCount} ${t('lessons')}</div>
+        </div>
+      </div>
+      <button onclick="toggleFav('${deck.id}')" class="icon-btn" style="font-size:19px;color:${state.favorites.includes(deck.id)?'#FBBF24':'var(--text-2)'}">${state.favorites.includes(deck.id)?'★':'☆'}</button>
+    </div>
+
+    <h1 class="h1" style="margin-bottom:6px;line-height:1.18">${t('howPractise')}</h1>
+    <div class="prog-row" style="margin-top:12px">
+      <strong style="color:var(--blue);min-width:82px">${t('shadowing')}</strong>
+      <div class="prog-track"><div class="prog-fill" style="width:${p.shPct}%;background:var(--blue)"></div></div>
+      <span class="muted" style="font-weight:700">${p.sh5}/${p.total} ★5</span>
+    </div>
+    <div class="prog-row" style="margin-bottom:14px">
+      <strong style="color:var(--purple);min-width:82px">${t('recall')}</strong>
+      <div class="prog-track"><div class="prog-fill" style="width:${p.rcPct}%;background:var(--purple)"></div></div>
+      <span class="muted" style="font-weight:700">${p.rc5}/${p.total} ★5</span>
+    </div>
+
+    ${[
+      { id: 'continue', icon: '▶', title: t('continueWhere'), desc: `${t('lesson')} ${nav.practiceLessonIdx+1} · ${p.sh5}/${p.total} ★5` },
+      { id: 'pick', icon: '✨', title: t('pickForMe'), desc: 'SRS lowest-rated & due' },
+      { id: 'lesson', icon: '⬢', title: t('pickLesson'), desc: `${lessonCount} × ${chunk} ${t('sentences')}` },
+      { id: 'all', icon: '☰', title: t('allSentences'), desc: `${p.total}` },
+    ].map(opt => `
+      <button class="radio-card ${nav.practiceSlice===opt.id?'selected':''}" onclick="nav.practiceSlice='${opt.id}';render()">
+        <div class="icon-btn-sq" style="color:var(--blue);font-size:16px">${opt.icon}</div>
+        <div style="flex:1"><div class="h3">${opt.title}</div><div class="muted">${opt.desc}</div></div>
+        <div class="radio-dot"></div>
+      </button>
+    `).join('')}
+
+    ${nav.practiceSlice === 'lesson' ? `
+      <div class="lesson-map-grid">
+        ${Array.from({ length: lessonCount }).map((_, idx) => {
+          const slice = ids.slice(idx*chunk, (idx+1)*chunk);
+          const done = slice.filter(id => getSRS(id, 'shadowing')?.rating === 5).length;
+          return `<button class="lesson-node ${done===slice.length && slice.length?'done':''}" onclick="nav.practiceLessonIdx=${idx};nav.renderLimit=40;go('practice')">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="color:var(--blue)">${t('lesson')} ${idx+1}</strong>
+              <span class="muted">${done}/${slice.length} ★5</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" style="width:${Math.round(done/Math.max(1,slice.length)*100)}%;background:var(--green)"></div></div>
+            <div class="muted">#${idx*chunk+1} – #${idx*chunk+slice.length}</div>
+          </button>`;
+        }).join('')}
+      </div>
+    ` : ''}
+
+    <label style="display:flex;align-items:center;gap:10px;margin:16px 2px;cursor:pointer">
+      <input type="checkbox" ${remember?'checked':''} onchange="toggleRememberChoice('${deck.id}',this.checked)" style="width:18px;height:18px;accent-color:var(--blue-solid)" />
+      <div><div style="font-weight:700">${t('rememberChoice')}</div><div class="muted">${t('skipNext')}</div></div>
+    </label>
+
+    <button class="btn btn-blue" onclick="nav.renderLimit=40;go('practice')">▶ ${t('startPractising')}</button>
+  </div>`;
+}
+
+function deckBackTarget(id) {
+  if (id === '__smart_review__') return 'home';
+  if (id.startsWith('isl-')) return 'islands';
+  if (id === 'my-saved-sentences' || id.startsWith('custom-')) return 'my-collections';
+  return 'vocab-builder';
+}
+function toggleRememberChoice(deckId, checked) {
+  if (checked) state.rememberChoice[deckId] = nav.practiceSlice;
+  else delete state.rememberChoice[deckId];
+  saveState();
+}
+
+function getActiveSentenceIds() {
+  const deck = getDeck(nav.activeDeckId);
+  if (!deck) return [];
+  const ids = deck.getIds();
+  if (deck.id === '__smart_review__') return ids;
+  const chunk = deck.lessonSize || 20;
+  if (nav.practiceSlice === 'lesson' || nav.practiceSlice === 'continue') {
+    const start = nav.practiceLessonIdx * chunk;
+    return ids.slice(start, start + chunk);
+  }
+  if (nav.practiceSlice === 'pick') {
+    return [...ids].sort((a, b) => (getSRS(a, nav.practiceMode)?.rating || 0) - (getSRS(b, nav.practiceMode)?.rating || 0)).slice(0, Math.min(20, ids.length));
+  }
+  return ids;
+}
+
+/* =========================================================
+   PRACTICE LIST (EXACT SHADOWING <-> ACTIVE RECALL REVERSAL!)
+   ========================================================= */
+function renderPracticeView() {
+  const deck = getDeck(nav.activeDeckId);
+  const ids = getActiveSentenceIds();
+  const isOffline = state.savedOffline.includes(deck.id);
+  const isRecall = nav.practiceMode === 'recall';
+  const learn = getLang(state.learningLang);
+  const nat = getLang(state.nativeLang);
+  const sliceLabel = { all: t('allSentences'), pick: t('pickedForYou'), lesson: `${t('lesson')} ${nav.practiceLessonIdx+1}`, continue: `${t('lesson')} ${nav.practiceLessonIdx+1}` }[nav.practiceSlice];
+  const visible = ids.slice(0, nav.renderLimit);
+
+  return `<div class="screen-anim">
+    <div class="practice-header">
+      <div class="p-topbar">
+        <button class="icon-btn-sq" onclick="stopSpeechAll();go(deck.id==='__smart_review__'?'home':'mode-picker')">‹</button>
+        <div style="flex:1;min-width:0">
+          <div class="h3" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(deck.title)}</div>
+          <div class="muted">${isRecall ? `${nat.flag} ${nat.name} → ${learn.flag} ${learn.name}` : `${learn.flag} ${learn.name} → ${nat.flag} ${nat.name}`}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="border-radius:99px" onclick="toggleOffline('${deck.id}')">${isOffline?`✓ ${t('saved')}`:`☁ ${t('save')}`}</button>
+        <button class="help-circle" onclick="open4StepsModal()">?</button>
+      </div>
+
+      <div class="p-controls">
+        <button class="play-all-btn ${nav.playAllActive?'playing':''}" onclick="togglePlayAll()">${nav.playAllActive?'❚❚':'▶'}</button>
+        <div class="mode-switch">
+          <button class="${!isRecall?'active-shadow':''}" onclick="switchPracticeMode('shadowing')">${t('shadowing')}</button>
+          <button class="${isRecall?'active-recall':''}" onclick="switchPracticeMode('recall')">${t('recall')}</button>
+        </div>
+        <button class="icon-btn-sq" onclick="openAudioSettingsModal()">${IC.gear}</button>
+      </div>
+
+      <div class="practicing-bar">
+        <span style="color:var(--blue)">☰</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:10px;color:var(--text-muted);font-weight:700">${t('practicingNow')}</div>
+          <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sliceLabel)} · ${ids.length}</div>
+        </div>
+        ${deck.id!=='__smart_review__'?`<button class="btn btn-ghost btn-sm" style="color:var(--blue);border-color:rgba(96,165,250,0.45)" onclick="stopSpeechAll();go('mode-picker')">⇄ ${t('change')}</button>`:''}
+      </div>
+    </div>
+
+    <div class="sentences-list">
+      ${visible.map((sid, idx) => renderSentenceCard(sid, idx)).join('')}
+      ${ids.length > visible.length ? `<button class="btn btn-ghost" onclick="nav.renderLimit+=40;render()">Load more (${ids.length - visible.length} remaining)</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderSentenceCard(sid, idx) {
+  const mode = nav.practiceMode;
+  const rating = getSRS(sid, mode)?.rating || 0;
+  const pa = resolvePromptAnswer(sid, mode);
+  const revealed = !!state.revealed[`${state.learningLang}:${sid}:${mode}`];
+  const isSaved = state.savedSentences.some(x => x.id === sid);
+  const isPlaying = nav.playingSentId === sid;
+
+  return `<div class="sent-card ${rating?`rate-${rating}`:''} ${isPlaying?'playing':''}" id="sc-${esc(sid)}"
+    ontouchstart="handleSwipeStart(event)" ontouchend="handleSwipeEnd(event,'${esc(sid)}')">
+    <div class="sent-top">
+      <span class="sent-num">#${idx+1}</span>
+      <button class="mini-act" onclick="playSingle('${esc(sid)}')">${IC.speaker}</button>
+      <button class="mini-act ${isSaved?'saved':''}" onclick="saveSentToMyIsland('${esc(sid)}')">${IC.bookmark}</button>
+      <div class="stars">
+        ${[1,2,3,4,5].map(st => `<button class="star-btn ${rating>=st?(rating===5?'m5':'filled'):''}" onclick="rateSentence('${esc(sid)}','${mode}',${st});render()">★</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="sent-prompt ${pa.promptDir==='rtl'?'rtl-txt':'ltr-txt'}">${esc(pa.prompt)}</div>
+
+    ${revealed ? `
+      <div class="sent-answer">
+        <div class="sent-answer-row">
+          <span class="${pa.answerDir==='rtl'?'rtl-txt':'ltr-txt'}" style="flex:1">${esc(pa.answer)}</span>
+          ${mode==='recall' ? `<button class="mini-act" style="flex-shrink:0" onclick="playSingle('${esc(sid)}')">${IC.speaker}</button>` : ''}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+          <span class="pill-tag pill-level" style="font-size:10px">${pa.level}</span>
+          <button class="muted" style="text-decoration:underline" onclick="toggleReveal('${esc(sid)}')">${t('hide')}</button>
+        </div>
+      </div>
+    ` : `
+      <button class="tap-reveal ${mode==='recall'?'recall':''}" onclick="toggleReveal('${esc(sid)}')">
+        ${mode==='recall' ? t('tapRevealTarget') : t('tapRevealTrans')}
+      </button>
+    `}
+  </div>`;
+}
+
+function renderPracticeStickyBar() {
+  const count = getActiveSentenceIds().length;
+  return `<div class="practice-bottom">
+    <button class="btn btn-purple" style="flex:1.2" onclick="stopSpeechAll();nav.focusIdx=0;go('focus')">${IC.target} ${t('focus')} · ${count}</button>
+    <button class="btn btn-gold-outline" style="flex:1" onclick="stopSpeechAll();startChallenge('${nav.activeDeckId}')">✨ ${t('challengeBtn')}</button>
+  </div>`;
+}
+
+function switchPracticeMode(m) { stopSpeechAll(); nav.practiceMode = m; render(); }
+function toggleReveal(sid) {
+  const k = `${state.learningLang}:${sid}:${nav.practiceMode}`;
+  state.revealed[k] = !state.revealed[k]; render();
+}
+function playSingle(sid) {
+  const pa = resolvePromptAnswer(sid, nav.practiceMode);
+  nav.playingSentId = sid; render();
+  speakText(pa.audioText, pa.audioVoice, () => render(), sid);
+}
+function togglePlayAll() {
+  if (nav.playAllActive) { stopSpeechAll(); render(); return; }
+  const ids = getActiveSentenceIds();
+  if (!ids.length) return;
+  nav.playAllActive = true;
+  let i = 0, rep = 0;
+  const step = () => {
+    if (!nav.playAllActive || i >= ids.length) { stopSpeechAll(); render(); showToast(t('done')); return; }
+    const sid = ids[i];
+    nav.playingSentId = sid;
+    if (i >= nav.renderLimit) nav.renderLimit = i + 20;
+    render();
+    const el = document.getElementById(`sc-${sid}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const pa = resolvePromptAnswer(sid, nav.practiceMode);
+    speakText(pa.audioText, pa.audioVoice, () => {
+      rep++;
+      if (rep >= (state.audio.repeat || 1)) { rep = 0; i++; }
+      playAllTimer = setTimeout(step, 700);
+    }, sid);
+  };
+  step();
+}
+
+function saveSentToMyIsland(sid) {
+  const idx = state.savedSentences.findIndex(x => x.id === sid);
+  if (idx >= 0) { state.savedSentences.splice(idx, 1); showToast(t('removedSaved')); }
+  else {
+    const pa = resolvePromptAnswer(sid, 'shadowing');
+    state.savedSentences.push({ id: sid, en: pa.targetTxt, ar: pa.nativeTxt, l: pa.level });
+    showToast(t('swipedSaved'));
+  }
+  saveState(); render();
+}
+let swipeX = 0;
+function handleSwipeStart(e) { swipeX = e.touches[0].clientX; }
+function handleSwipeEnd(e, sid) {
+  const dx = e.changedTouches[0].clientX - swipeX;
+  if (dx > 85) saveSentToMyIsland(sid);
+  else if (dx < -85) showToast(t('flagged'));
+}
+
+/* =========================================================
+   FOCUS MODE
+   ========================================================= */
+function renderFocusMode() {
+  const ids = getActiveSentenceIds();
+  if (!ids.length) return `<div style="padding:20px"><button class="btn btn-blue" onclick="go('practice')">‹</button></div>`;
+  const idx = Math.min(nav.focusIdx, ids.length - 1); nav.focusIdx = idx;
+  const sid = ids[idx];
+  const mode = nav.practiceMode;
+  const pa = resolvePromptAnswer(sid, mode);
+  const revealed = !!state.revealed[`${state.learningLang}:${sid}:${mode}`];
+  const rating = getSRS(sid, mode)?.rating || 0;
+  const pct = Math.round(((idx + 1) / ids.length) * 100);
+
+  return `<div class="focus-shell screen-anim">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="icon-btn-sq" onclick="go('practice')">‹</button>
+      <div class="seg-wrap" style="flex:1;margin:0">
+        <button class="seg-btn active-outline" style="color:var(--purple);border-color:var(--purple)">◎ ${t('focus')}</button>
+        <button class="seg-btn" onclick="startChallenge('${nav.activeDeckId}')">✨ ${t('challengeBtn')}</button>
+      </div>
+      <button class="icon-btn-sq" onclick="openAudioSettingsModal()">${IC.gear}</button>
+    </div>
+
+    <div class="prog-track" style="height:6px"><div class="prog-fill" style="width:${pct}%;background:${mode==='recall'?'var(--purple)':'var(--blue)'}"></div></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="mode-switch" style="max-width:220px">
+        <button class="${mode==='shadowing'?'active-shadow':''}" onclick="nav.practiceMode='shadowing';render()">${t('shadowing')}</button>
+        <button class="${mode==='recall'?'active-recall':''}" onclick="nav.practiceMode='recall';render()">${t('recall')}</button>
+      </div>
+      <span class="muted" style="font-weight:800">${idx+1} / ${ids.length}</span>
+    </div>
+
+    <div class="focus-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="pill-tag pill-level">${pa.level}</span>
+        <button class="mini-act ${state.savedSentences.some(x=>x.id===sid)?'saved':''}" onclick="saveSentToMyIsland('${esc(sid)}')">${IC.bookmark}</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;align-items:center">
+        <button class="focus-play" onclick="playSingle('${esc(sid)}')">🔊</button>
+        <div class="focus-big-text ${pa.promptDir==='rtl'?'rtl-txt':'ltr-txt'}">${esc(pa.prompt)}</div>
+        ${revealed ? `
+          <div style="width:100%;height:1px;background:var(--border)"></div>
+          <div class="focus-ans-text ${pa.answerDir==='rtl'?'rtl-txt':'ltr-txt'}">${esc(pa.answer)}</div>
+        ` : `
+          <button class="btn ${mode==='recall'?'btn-purple':'btn-ghost'}" style="max-width:260px" onclick="toggleReveal('${esc(sid)}')">
+            👁 ${mode==='recall'?t('tapRevealTarget'):t('tapRevealTrans')}
+          </button>
+        `}
+      </div>
+
+      <div>
+        <div class="muted" style="text-align:center;margin-bottom:8px;font-weight:700">${t('rateHonestly')}</div>
+        <div class="rate-row-lg">
+          ${[{n:1,l:t('again')},{n:2,l:t('hard')},{n:3,l:t('okay')},{n:4,l:t('good')},{n:5,l:t('master')}].map(x => `
+            <button class="rate-btn-lg r${x.n} ${rating===x.n?'sel':''}" onclick="rateSentence('${esc(sid)}','${mode}',${x.n});if(nav.focusIdx<${ids.length-1})nav.focusIdx++;render()">${x.n}<span>${x.l}</span></button>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" onclick="nav.focusIdx=Math.max(0,nav.focusIdx-1);render()" ${idx===0?'disabled style="opacity:0.4"':''}>${t('prev')}</button>
+      <button class="btn btn-blue" onclick="nav.focusIdx=Math.min(${ids.length-1},nav.focusIdx+1);render()">${t('next')}</button>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   CHALLENGE MODE (Works in ANY active learning language!)
+   ========================================================= */
+function tokenizeTarget(str) {
+  const cjk = ['zh','ja'];
+  if (cjk.includes(getLang(state.learningLang).dataKey) && !str.includes(' ')) {
+    const chars = Array.from(str.replace(/[。、？！,.?!]/g, ''));
+    const chunks = [];
+    for (let i = 0; i < chars.length; i += 2) chunks.push(chars.slice(i, i + 2).join(''));
+    return chunks.length ? chunks : [str];
+  }
+  return str.split(/\s+/).filter(Boolean);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function startChallenge(deckId) {
+  nav.activeDeckId = deckId || '__smart_review__';
+  const ids = getActiveSentenceIds();
+  nav.challengeQueue = ids.slice(0, 10);
+  nav.challengeIdx = 0;
+  nav.challengeScore = 0;
+  setupChallengeCard();
+  go('challenge');
+}
+
+function setupChallengeCard() {
+  const sid = nav.challengeQueue[nav.challengeIdx];
+  if (!sid) { nav.challengePhase = 'done'; return; }
+  const pa = resolvePromptAnswer(sid, 'shadowing');
+  const tokens = tokenizeTarget(pa.targetTxt);
+  nav.challengePhase = 'build';
+  nav.challengePicked = [];
+  nav.challengeReveal = false;
+  nav.challengeFillPick = null;
+  // Pull distractors from another real sentence in the SAME active language!
+  const otherSid = nav.challengeQueue[(nav.challengeIdx + 1) % nav.challengeQueue.length];
+  const otherToks = otherSid && otherSid !== sid ? tokenizeTarget(resolvePromptAnswer(otherSid, 'shadowing').targetTxt) : [];
+  const extra = otherToks.filter(w => !tokens.includes(w)).slice(0, nav.challengeDiff === 'easy' ? 0 : (nav.challengeDiff === 'hard' ? 3 : 2));
+  nav.challengeBank = shuffle([...tokens, ...extra]).map((text, idx) => ({ id: idx, text, used: false }));
+
+  const last = tokens[tokens.length - 1] || '';
+  const fillExtra = otherToks.filter(w => w !== last).slice(0, 3);
+  nav.challengeFillOptions = shuffle([last, ...fillExtra]);
+}
+
+function renderChallengeMode() {
+  const sid = nav.challengeQueue[nav.challengeIdx];
+  const pts = { easy: 3, medium: 5, hard: 8 }[nav.challengeDiff];
+  const pct = nav.challengeQueue.length ? Math.round((nav.challengeIdx / nav.challengeQueue.length) * 100) : 0;
+
+  if (nav.challengePhase === 'done' || !sid) {
+    return `<div class="focus-shell screen-anim" style="justify-content:center;text-align:center">
+      <div class="card" style="padding:30px 20px">
+        <div style="font-size:48px;margin-bottom:8px">🏆</div>
+        <h1 class="h1" style="margin-bottom:8px">${t('challengeDone')}</h1>
+        <div style="font-size:38px;font-weight:800;color:var(--gold);margin:14px 0 20px">⚡ +${nav.challengeScore} pts</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn-blue" onclick="startChallenge('${nav.activeDeckId}')">${t('playAgain')}</button>
+          <button class="btn btn-ghost" onclick="go('home')">${t('backHome')}</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const pa = resolvePromptAnswer(sid, 'shadowing');
+  const learn = getLang(state.learningLang);
+  const nat = getLang(state.nativeLang);
+  const tokens = tokenizeTarget(pa.targetTxt);
+  const targetLast = tokens[tokens.length - 1] || '';
+  const stem = tokens.slice(0, -1).join(learn.dataKey === 'zh' || learn.dataKey === 'ja' ? '' : ' ');
+
+  return `<div class="focus-shell screen-anim">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="icon-btn-sq" onclick="go(nav.activeDeckId==='__smart_review__'?'home':'practice')">‹</button>
+      <div class="seg-wrap" style="flex:1;margin:0">
+        <button class="seg-btn" onclick="go('focus')">◎ ${t('focus')}</button>
+        <button class="seg-btn" style="background:var(--gold-bg);border:1.5px solid var(--gold-border);color:var(--gold)">✨ ${t('challengeBtn')}</button>
+      </div>
+      <button class="help-circle" onclick="open4StepsModal()">?</button>
+    </div>
+
+    <div class="prog-track" style="height:6px"><div class="prog-fill" style="width:${pct}%;background:var(--blue)"></div></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:12px;font-weight:800;color:var(--text-muted)">${learn.flag} ${learn.name.toUpperCase()}</span>
+      <div class="diff-pills">
+        ${['easy','medium','hard'].map(d => `<button class="diff-pill ${nav.challengeDiff===d?`active-${d==='medium'?'med':d}`:''}" onclick="nav.challengeDiff='${d}';setupChallengeCard();render()">${d[0].toUpperCase()+d.slice(1)}</button>`).join('')}
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="pill-tag" style="background:var(--green-bg);color:var(--green);border:1px solid rgba(52,211,153,0.4);font-size:13px;padding:4px 10px">⚡ ${pts} pts</span>
+      <span class="muted" style="font-weight:800">${nav.challengeIdx+1} / ${nav.challengeQueue.length}</span>
+    </div>
+
+    <div class="card" style="display:flex;align-items:center;gap:14px">
+      <button class="play-all-btn" onclick="playSingle('${esc(sid)}')">${IC.speaker}</button>
+      <div style="flex:1">
+        <div class="h3">${t('listenRebuild')}</div>
+        <div class="sub ${nat.rtl?'rtl-txt':'ltr-txt'}" style="margin-top:3px;color:var(--blue)">${nav.challengeDiff==='hard'?'🔊 (Audio first!)':esc(pa.nativeTxt)}</div>
+      </div>
+    </div>
+
+    ${nav.challengePhase === 'build' ? `
+      <div>
+        <div class="muted" style="margin-bottom:6px;font-weight:700">${t('tapWordsOrder')}</div>
+        <div class="word-slots ${learn.rtl?'rtl-txt':'ltr-txt'}">
+          ${nav.challengePicked.length ? nav.challengePicked.map((p, i) => `<button class="word-chip picked" onclick="unpickWord(${i})">${esc(p.text)}</button>`).join('') : `<span class="muted">...</span>`}
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:9px" class="${learn.rtl?'rtl-txt':'ltr-txt'}">
+        ${nav.challengeBank.map(b => `<button class="word-chip ${b.used?'used':''}" onclick="pickWord(${b.id})">${esc(b.text)}</button>`).join('')}
+      </div>
+      ${nav.challengeReveal ? `<div class="card ${learn.rtl?'rtl-txt':'ltr-txt'}" style="border-color:var(--green);color:var(--green);font-weight:700">${esc(pa.targetTxt)}</div>` : ''}
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+        <button class="muted" style="text-decoration:underline;font-weight:700" onclick="nav.challengeReveal=true;render()">${t('showAnswer')}</button>
+        <button class="btn btn-blue" onclick="checkChallengeBuild()" ${!nav.challengePicked.length?'style="opacity:0.45"':''}>${t('check')}</button>
+      </div>
+    ` : `
+      <div style="color:var(--green);font-weight:800;font-size:15px">✅ ${t('correctNowMeaning')}</div>
+      <div class="card ${learn.rtl?'rtl-txt':'ltr-txt'}" style="font-size:20px;font-weight:800">
+        ${esc(stem)} <span style="border-bottom:3px dashed var(--blue);padding:0 12px;color:var(--blue)">${nav.challengeFillPick?esc(nav.challengeFillPick):'_____'}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:9px">
+        ${nav.challengeFillOptions.map(opt => {
+          const isP = nav.challengeFillPick === opt;
+          const cls = isP ? (opt === targetLast ? 'correct' : 'wrong') : '';
+          return `<button class="word-chip ${cls}" onclick="pickFillMeaning('${esc(opt)}','${esc(targetLast)}',${pts})">${esc(opt)}</button>`;
+        }).join('')}
+      </div>
+    `}
+  </div>`;
+}
+
+function pickWord(bid) { const b = nav.challengeBank.find(x => x.id === bid); if (!b || b.used) return; b.used = true; nav.challengePicked.push(b); render(); }
+function unpickWord(i) { const r = nav.challengePicked.splice(i, 1)[0]; if (r) { const b = nav.challengeBank.find(x => x.id === r.id); if (b) b.used = false; } render(); }
+function checkChallengeBuild() {
+  const sid = nav.challengeQueue[nav.challengeIdx];
+  const pa = resolvePromptAnswer(sid, 'shadowing');
+  const sep = (['zh','ja'].includes(getLang(state.learningLang).dataKey) && !pa.targetTxt.includes(' ')) ? '' : ' ';
+  const built = nav.challengePicked.map(x => x.text).join(sep).trim().toLowerCase();
+  const target = tokenizeTarget(pa.targetTxt).join(sep).trim().toLowerCase();
+  if (built === target) { nav.challengePhase = 'meaning'; render(); }
+  else showToast('Check word order and try again!');
+}
+function pickFillMeaning(opt, target, pts) {
+  nav.challengeFillPick = opt; render();
+  if (opt === target) {
+    nav.challengeScore += pts; state.stats.points += pts;
+    const tb = ensureTodayBucket(); tb.challengePts += pts; tb.reps += 1; tb.practiceSec += 20; state.stats.practiceSec += 20;
+    saveState();
+    setTimeout(() => { nav.challengeIdx++; setupChallengeCard(); render(); }, 480);
+  }
+}
+
+/* =========================================================
+   GUIDE, STATS, BADGES, MESSAGES, OFFLINE, PROFILE
+   ========================================================= */
+function renderGuidePage() {
+  const steps = [
+    { num: 1, tag: '1 · PICK', title: t('vocabBuilder'), body: 'Choose from 20 CEFR categories (4,056 sentences A1–C1) or smart topic islands.', color: '#5B9DF9', goTo: 'vocab-builder' },
+    { num: 2, tag: `2 · ${t('shadowing').toUpperCase()}`, title: t('shadowing'), body: 'Listen in your target language and repeat aloud. Text & audio always match the selected Learning Language.', color: '#60A5FA', goTo: 'vocab-builder' },
+    { num: 3, tag: `3 · ${t('recall').toUpperCase()}`, title: t('recall'), body: 'Direction flips! Read in your Native Language, say the target sentence out loud, then reveal to verify.', color: '#A78BFA', goTo: 'vocab-builder' },
+    { num: 4, tag: '4 · RATE 1–5', title: t('rateHonestly'), body: 'Ratings 1–4 return earlier in Smart Review (SRS). ★5 marks the sentence Mastered.', color: '#34D399', goTo: 'vocab-builder' },
+  ];
+  const st = steps[nav.guideStep];
+  return `<div class="screen-anim">
+    <h1 class="h1" style="margin-bottom:4px">${t('howToPractice')}</h1>
+    <div class="sub" style="margin-bottom:14px">${t('sameLoop')}</div>
+    <div style="display:flex;gap:6px;margin-bottom:14px">
+      ${steps.map((x, i) => `<button onclick="nav.guideStep=${i};render()" style="flex:1;height:5px;border-radius:99px;background:${i<=nav.guideStep?x.color:'var(--surface-3)'}"></button>`).join('')}
+    </div>
+    <div class="card" style="border-color:${st.color};padding:22px 18px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <span style="width:30px;height:30px;border-radius:9px;background:var(--surface-2);color:${st.color};font-weight:800;display:inline-flex;align-items:center;justify-content:center">${st.num}</span>
+        <strong style="color:${st.color};font-size:12px">${st.tag}</strong>
+      </div>
+      <div style="font-size:26px;font-weight:800;margin-bottom:12px">${st.title}</div>
+      <div style="font-size:15px;color:var(--text-2);line-height:1.55">${st.body}</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:12px">
+      <button class="btn btn-ghost" style="width:54px" onclick="nav.guideStep=Math.max(0,nav.guideStep-1);render()">←</button>
+      <button class="btn" style="flex:1;background:${st.color};color:${st.num===4?'#052E1E':'#fff'}" onclick="${nav.guideStep<3?'nav.guideStep++;render()':`go('${st.goTo}')`}">${nav.guideStep<3?t('next'):t('vocabBuilder')}</button>
+    </div>
+    <button style="width:100%;text-align:center;color:var(--blue);font-weight:700;padding:8px" onclick="nav.guideStep=0;render()">↻ ${t('replayIntro')}</button>
+  </div>`;
+}
+
+function computeCEFRInfo(pts) {
+  const bands = [{lvl:'A0',min:0,max:600,next:'A1'},{lvl:'A1',min:600,max:1200,next:'A2'},{lvl:'A2',min:1200,max:2500,next:'B1'},{lvl:'B1',min:2500,max:5000,next:'B2'},{lvl:'B2',min:5000,max:9000,next:'C1'},{lvl:'C1',min:9000,max:15000,next:'C2'},{lvl:'C2',min:15000,max:30000,next:'C2'}];
+  const cur = bands.find(b => pts >= b.min && pts < b.max) || bands[bands.length-1];
+  return { lvl: cur.lvl, next: cur.next, pct: Math.min(100, ((pts - cur.min) / Math.max(1, cur.max - cur.min)) * 100).toFixed(1) };
+}
+function getUnlockedBadgesCount() {
+  return BADGES_DEF.filter(b => b.id === 'pioneer' || (b.metric === 'pts' ? state.stats.points >= b.target : (b.metric === 'shadowPlays' ? state.stats.shadowPlays >= b.target : state.stats.recallRated >= b.target))).length;
+}
+
+function renderStats() {
+  const tb = ensureTodayBucket();
+  const activeAll = Object.keys(state.srs).length;
+  const masteredAll = Object.values(state.srs).filter(v => v.rating === 5).length;
+  const compInfo = computeCEFRInfo(state.stats.shadowPlays * 8);
+  const speakInfo = computeCEFRInfo(state.stats.recallRated * 12);
+
+  return `<div class="screen-anim">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+      <div><h1 class="h1">${t('yourProgress')}</h1><div class="sub">${t('trackJourney')}</div></div>
+      <button class="icon-btn" onclick="go('messages')">${IC.mail}${unreadCount()?`<span class="badge-dot">${unreadCount()}</span>`:''}</button>
+    </div>
+    <div class="seg-wrap">
+      <button class="seg-btn ${nav.statsTab==='practice'?'active-outline':''}" onclick="nav.statsTab='practice';render()">${t('practiceTab')}</button>
+      <button class="seg-btn ${nav.statsTab==='skills'?'active-outline':''}" onclick="nav.statsTab='skills';render()">${t('skillsTab')}</button>
+      <button class="seg-btn ${nav.statsTab==='charts'?'active-outline':''}" onclick="nav.statsTab='charts';render()">${t('chartsTab')}</button>
+    </div>
+
+    ${nav.statsTab === 'practice' ? `
+      <div class="h3" style="margin-bottom:9px">${t('todayStats')}</div>
+      <div class="card card-accent-blue" style="display:flex;align-items:center;gap:14px;margin-bottom:10px">
+        <div class="icon-btn" style="color:var(--blue)">⏱</div>
+        <div><div class="stat-val blue">${Math.floor(tb.practiceSec/60)} ${t('min')}</div><div style="font-weight:700">${t('practiceTime')}</div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="card"><div class="stat-val">${tb.ratedIds.length}</div><div class="sub">${t('reviewedToday')}</div><div class="muted">${activeAll} active</div></div>
+        <div class="card"><div class="stat-val">${masteredAll}</div><div class="sub">${t('mastered5')}</div></div>
+        <div class="card card-accent-blue"><div class="stat-val">${tb.reps}</div><div class="sub">${t('repsToday')}</div></div>
+        <div class="card"><div class="stat-val">${Math.floor(tb.listeningSec/60)} ${t('min')}</div><div class="sub">${t('listenTime')}</div></div>
+      </div>
+    ` : nav.statsTab === 'skills' ? `
+      <button class="card" style="width:100%;margin-bottom:12px;display:flex;align-items:center;gap:12px;text-align:start" onclick="go('badges')">
+        <div class="icon-btn-sq">☆</div>
+        <div style="flex:1"><div class="stat-val">${state.stats.points}</div><div class="muted">${getUnlockedBadgesCount()}/${BADGES_DEF.length} ${t('unlocked')}</div></div>
+        <span>›</span>
+      </button>
+      <div class="card card-accent-blue" style="margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <div class="icon-btn" style="color:var(--blue)">🎧</div>
+          <div style="flex:1"><strong>${t('comprehension')}</strong><div class="muted">${t('shadowing')}</div></div>
+          <span class="pill-tag" style="background:var(--surface-3);color:var(--text)">${compInfo.lvl}</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${compInfo.pct}%;background:var(--blue)"></div></div>
+        <div class="muted" style="margin-top:6px">${compInfo.pct}% → ${compInfo.next}</div>
+      </div>
+      <div class="card card-accent-purple" style="margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <div class="icon-btn" style="color:var(--purple)">💬</div>
+          <div style="flex:1"><strong>${t('speaking')}</strong><div class="muted">${t('recall')}</div></div>
+          <span class="pill-tag" style="background:var(--surface-3);color:var(--text)">${speakInfo.lvl}</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${speakInfo.pct}%;background:var(--purple)"></div></div>
+        <div class="muted" style="margin-top:6px">${speakInfo.pct}% → ${speakInfo.next}</div>
+      </div>
+      <div class="card">
+        <div class="h3" style="margin-bottom:10px">${t('cefrGuide')}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;font-weight:700">
+          <span><span class="dot" style="background:#10B981"></span> A1 600+</span>
+          <span><span class="dot" style="background:#22C55E"></span> A2 1,200+</span>
+          <span><span class="dot" style="background:#EAB308"></span> B1 2,500+</span>
+          <span><span class="dot" style="background:#F97316"></span> B2 5,000+</span>
+          <span><span class="dot" style="background:#F87171"></span> C1 9,000+</span>
+          <span><span class="dot" style="background:#A78BFA"></span> C2 15,000+</span>
+        </div>
+      </div>
+    ` : `
+      <div class="h3" style="margin-bottom:6px">${t('dailyActivity')}</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <button class="diff-pill" style="${nav.chartMetric==='reps'?'border-color:var(--blue);color:var(--blue);background:var(--blue-bg)':''}" onclick="nav.chartMetric='reps';render()">${t('repsLabel')}</button>
+        <button class="diff-pill" style="${nav.chartMetric==='minutes'?'border-color:var(--blue);color:var(--blue);background:var(--blue-bg)':''}" onclick="nav.chartMetric='minutes';render()">${t('minutes')}</button>
+        <button class="diff-pill" style="${nav.chartRange===7?'border-color:var(--blue);color:var(--blue);background:var(--blue-bg)':''}" onclick="nav.chartRange=7;render()">${t('days7')}</button>
+        <button class="diff-pill" style="${nav.chartRange===30?'border-color:var(--blue);color:var(--blue);background:var(--blue-bg)':''}" onclick="nav.chartRange=30;render()">${t('days30')}</button>
+      </div>
+      <div class="card" style="margin-bottom:14px">${renderBarChartSVG(nav.chartRange, nav.chartMetric)}</div>
+      <div class="h3" style="margin-bottom:8px">${t('challengePoints')}</div>
+      <div class="card">
+        ${renderBarChartSVG(nav.challengeRange, 'challenge')}
+        <button class="btn btn-blue" style="margin-top:12px" onclick="startChallenge('__smart_review__')">⚡ ${t('tryChallengeBtn')}</button>
+      </div>
+    `}
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn btn-danger" style="max-width:240px;margin:0 auto" onclick="confirmHardReset()">🗑 ${t('hardReset')}</button>
+      <div class="muted" style="margin-top:8px">⚠️ ${t('hardResetWarn')}</div>
+    </div>
+  </div>`;
+}
+
+function renderBarChartSVG(days, metric) {
+  const series = [], now = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now); d.setDate(now.getDate() - i);
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const b = state.stats.daily[k];
+    let val = b ? (metric === 'reps' ? (b.reps || 0) : (metric === 'minutes' ? Math.round((b.practiceSec || 0)/60) : (b.challengePts || 0))) : 0;
+    series.push({ label: d.getDate(), val });
+  }
+  if (!series.some(x => x.val > 0)) return `<div style="text-align:center;color:var(--text-muted);padding:18px">${t('noPracticeYet')}</div>`;
+  const max = Math.max(1, ...series.map(x => x.val)), w = 340, h = 110;
+  const barW = Math.max(4, Math.floor((w - 16) / series.length) - 3);
+  const color = metric === 'challenge' ? '#FBBF24' : '#5B9DF9';
+  return `<svg viewBox="0 0 ${w} ${h+20}" style="width:100%;height:auto">${series.map((x, idx) => {
+    const bh = Math.max(x.val ? 6 : 2, Math.round((x.val / max) * h)), bx = 8 + idx * ((w - 16) / series.length);
+    return `<rect x="${bx}" y="${h-bh}" width="${barW}" height="${bh}" rx="3" fill="${x.val?color:'var(--surface-3)'}" />${days===7?`<text x="${bx+barW/2}" y="${h+14}" font-size="10" fill="var(--text-muted)" text-anchor="middle">${x.label}</text>`:''}`;
+  }).join('')}</svg>`;
+}
+
+function renderBadges() {
+  const unlocked = BADGES_DEF.filter(b => b.id==='pioneer' || (b.metric==='pts'?state.stats.points>=b.target:(b.metric==='shadowPlays'?state.stats.shadowPlays>=b.target:state.stats.recallRated>=b.target)));
+  const locked = BADGES_DEF.filter(b => !unlocked.includes(b));
+  return `<div class="screen-anim">
+    <div class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="icon-btn-sq" onclick="go('stats')">‹</button><h1 class="h2">${t('badges')}</h1></div></div>
+    <div class="h3" style="margin-bottom:8px">${t('unlocked')} (${unlocked.length}/${BADGES_DEF.length})</div>
+    <div class="badge-grid" style="margin-bottom:14px">${unlocked.map(b => `<div class="badge-card unlocked"><div class="badge-icon">${b.icon}</div><strong>${esc(b.name)}</strong></div>`).join('')}</div>
+    <div class="h3" style="margin-bottom:8px">${t('inProgress')}</div>
+    <div class="badge-grid">${locked.map(b => {
+      const cur = b.metric==='pts'?state.stats.points:(b.metric==='shadowPlays'?state.stats.shadowPlays:state.stats.recallRated);
+      return `<div class="badge-card"><div class="badge-icon" style="opacity:0.5">🔒</div><div><strong style="font-size:13px">${esc(b.name)}</strong><div class="muted">${cur}/${b.target}</div></div></div>`;
+    }).join('')}</div>
+  </div>`;
+}
+
+function renderMessages() {
+  return `<div class="screen-anim">
+    <div class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="icon-btn-sq" onclick="go('home')">‹</button><h1 class="h2">${t('messages')}</h1></div><button class="btn btn-ghost btn-sm" onclick="state.messages.forEach(m=>m.read=true);saveState();render()">${t('markAllRead')}</button></div>
+    ${state.messages.map(m => `<div class="card" style="margin-bottom:10px;border-color:${m.read?'var(--border)':'var(--blue)'}"><strong>${esc(m.title)}</strong><div class="muted" style="margin:4px 0">${esc(m.date)}</div><div class="sub">${esc(m.body)}</div></div>`).join('')}
+  </div>`;
+}
+
+function renderOffline() {
+  const list = state.savedOffline.map(id => getDeck(id)).filter(Boolean);
+  return `<div class="screen-anim">
+    <div class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="icon-btn-sq" onclick="go('profile')">‹</button><h1 class="h2">${t('savedOffline')}</h1></div></div>
+    ${list.length ? list.map(d => `<div class="deck-item-row"><div style="display:flex;justify-content:space-between"><strong>${esc(d.title)}</strong><button class="muted" style="color:var(--red)" onclick="toggleOffline('${d.id}')">Remove</button></div><button class="deck-cta" onclick="openDeck('${d.id}')">${t('startBtn')} →</button></div>`).join('') : `<div class="card" style="text-align:center;color:var(--text-muted);padding:24px">All 4,056 sentences are bundled 100% offline inside Alingua!</div>`}
+  </div>`;
+}
+
+function renderProfile() {
+  const learn = getLang(state.learningLang);
+  const nat = getLang(state.nativeLang);
+  const isNative = !!(window.AlinguaBridge && window.AlinguaBridge.isNative);
+
+  return `<div class="screen-anim">
+    <div class="card" style="text-align:center;position:relative;margin-bottom:14px;padding:20px 14px">
+      <button class="icon-btn" style="position:absolute;top:12px;inset-inline-end:12px" onclick="go('messages')">${IC.mail}${unreadCount()?`<span class="badge-dot">${unreadCount()}</span>`:''}</button>
+      <img src="assets/alingua_icon.png" alt="Alingua" style="width:66px;height:66px;border-radius:18px;margin:0 auto 10px;display:block;border:1px solid var(--border-strong)" />
+      <div class="h2">Alingua</div>
+      <div class="muted">${isNative ? 'Native Android TTS Active ✓' : 'Web Preview Mode'} · v1.4.0</div>
+    </div>
+
+    <div class="seg-wrap">
+      <button class="seg-btn ${nav.profileTab==='settings'?'active-outline':''}" onclick="nav.profileTab='settings';render()">⚙ ${t('settings')}</button>
+      <button class="seg-btn ${nav.profileTab==='account'?'active-outline':''}" onclick="nav.profileTab='account';render()">${t('account')}</button>
+      <button class="seg-btn ${nav.profileTab==='more'?'active-outline':''}" onclick="nav.profileTab='more';render()">${t('more')}</button>
+    </div>
+
+    ${nav.profileTab === 'settings' ? `
+      <div class="h3" style="margin-bottom:8px">${t('languages')}</div>
+      <button class="set-row" onclick="openLanguageModal('learning')">
+        <span class="flag">${learn.flag}</span>
+        <div style="flex:1"><div class="muted">${t('learning')}</div><strong>${esc(learn.name)}</strong></div>
+        <span style="color:var(--blue);font-weight:700">${t('change')} ›</span>
+      </button>
+      <button class="set-row" onclick="openLanguageModal('native')">
+        <span class="flag">${nat.flag}</span>
+        <div style="flex:1"><div class="muted">${t('nativeLanguage')}</div><strong>${esc(nat.name)}</strong></div>
+        <span style="color:var(--blue);font-weight:700">${t('change')} ›</span>
+      </button>
+      <button class="set-row" onclick="openUILangModal()">
+        <span style="font-size:20px">🌐</span>
+        <div style="flex:1"><div class="muted">${t('uiLanguage')}</div><strong>${state.uiLangPref==='auto'?t('followNative'):getLang(state.uiLangPref).name}</strong></div>
+        <span style="color:var(--blue);font-weight:700">${t('change')} ›</span>
+      </button>
+
+      <div class="h3" style="margin:14px 0 8px">${t('settings')}</div>
+      <div class="card" style="margin-bottom:9px">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+          <span style="font-size:20px">🎨</span>
+          <div><strong>${t('appearance')}</strong><div class="muted">${t('autoFollow')}</div></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          ${['light','dark','auto'].map(th => `<button class="diff-pill" style="flex:1;padding:8px;${state.theme===th?'border-color:var(--blue);color:var(--blue);background:var(--blue-bg)':''}" onclick="state.theme='${th}';saveState();render()">${t(th)}</button>`).join('')}
+        </div>
+      </div>
+
+      <button class="set-row" onclick="openAudioSettingsModal()">
+        <span style="font-size:20px">🔊</span>
+        <div style="flex:1"><strong>${t('audioSettings')}</strong><div class="muted">${state.audio.speed}× · ${state.audio.repeat}×</div></div>
+        <span style="color:var(--text-2)">›</span>
+      </button>
+
+      ${isNative ? `<button class="set-row" onclick="window.AlinguaBridge.openTTSSettings()"><span style="font-size:20px">🗣️</span><div style="flex:1"><strong>Android TTS Voices</strong><div class="muted">Download offline voice packs on device</div></div><span style="color:var(--text-2)">›</span></button>` : ''}
+
+      <button class="set-row" onclick="go('offline')"><span style="font-size:20px">☁️</span><strong style="flex:1">${t('savedOffline')}</strong><span>›</span></button>
+      <button class="set-row" onclick="go('guide')"><span style="font-size:20px">💡</span><strong style="flex:1">${t('showTips')}</strong><span>↻</span></button>
+    ` : nav.profileTab === 'account' ? `
+      <div class="card">
+        <div class="h3" style="margin-bottom:8px">${t('backup')}</div>
+        <button class="btn btn-ghost" style="margin-bottom:9px" onclick="exportProgressJSON()">⬇ ${t('exportJson')}</button>
+        <button class="btn btn-danger" onclick="confirmHardReset()">🗑 ${t('hardReset')}</button>
+      </div>
+    ` : `
+      <div class="card"><div class="h3" style="margin-bottom:8px">${t('aboutTitle')}</div><div class="sub" style="line-height:1.6">${t('aboutBody')}</div></div>
+    `}
+  </div>`;
+}
+
+/* =========================================================
+   MODALS
+   ========================================================= */
+function openModal(html) { document.getElementById('modal-sheet').innerHTML = html; document.getElementById('modal-backdrop').classList.add('open'); }
+function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+
+function openLanguageModal(kind) {
+  openModal(`<div class="sheet-head"><h2 class="h2">${kind==='learning'?t('learning'):t('nativeLanguage')}</h2><button class="icon-btn" onclick="closeModal()">✕</button></div>
+  <div class="search-box" style="margin-bottom:12px"><span>🔍</span><input id="lang-q" placeholder="${t('searchLangs')}" /></div>
+  <div id="lang-list" style="display:flex;flex-direction:column;gap:8px"></div>`);
+  const draw = (q = '') => {
+    const cur = kind === 'learning' ? state.learningLang : state.nativeLang;
+    const filtered = LANGUAGES.filter(l => l.name.toLowerCase().includes(q) || l.native.toLowerCase().includes(q));
+    document.getElementById('lang-list').innerHTML = filtered.map(l => {
+      const avail = isLangPackAvailable(l.code);
+      return `<button class="radio-card ${cur===l.code?'selected':''}" style="margin:0;padding:11px 13px;${avail?'':'opacity:0.45'}" onclick="${avail?`selectLanguage('${kind}','${l.code}')`:`showToast('Language pack not bundled yet')`}">
+        <span class="flag">${l.flag}</span>
+        <div style="flex:1"><strong>${esc(l.name)}</strong><div class="muted">${esc(l.native)} ${avail?'':'· Soon'}</div></div>
+        ${cur===l.code?'<span style="color:var(--blue);font-weight:800">✓</span>':''}
+      </button>`;
+    }).join('');
+  };
+  draw();
+  document.getElementById('lang-q').oninput = e => draw(e.target.value.toLowerCase());
+}
+
+async function selectLanguage(kind, code) {
+  closeModal();
+  showToast(t('loadingLang'));
+  const loaded = await ensureLangLoaded(code);
+  if (!loaded) { showToast('Language pack unavailable'); return; }
+  if (kind === 'learning') state.learningLang = code;
+  else state.nativeLang = code;
+  state.revealed = {};
+  saveState(); render();
+  showToast(`${getLang(code).flag} ${getLang(code).name}`);
+}
+
+function openUILangModal() {
+  const opts = [{ code: 'auto', flag: '🌐', name: t('followNative') }, ...Object.keys(UI_STRINGS).map(k => {
+    const l = LANGUAGES.find(x => x.code === k) || { code: k, flag: '🏳️', name: k };
+    return { code: k, flag: l.flag, name: `${l.name} (${l.native || k})` };
+  })];
+  openModal(`<div class="sheet-head"><h2 class="h2">${t('uiLanguage')}</h2><button class="icon-btn" onclick="closeModal()">✕</button></div>
+  ${opts.map(o => `<button class="radio-card ${state.uiLangPref===o.code?'selected':''}" style="margin-bottom:8px;padding:11px 13px" onclick="state.uiLangPref='${o.code}';saveState();closeModal();render()"><span class="flag">${o.flag}</span><strong style="flex:1">${esc(o.name)}</strong><div class="radio-dot"></div></button>`).join('')}`);
+}
+
+function openGoalModal() {
+  let mode = state.dailyGoal.mode, val = state.dailyGoal.value;
+  const draw = () => {
+    const isMin = mode === 'minutes';
+    const presets = isMin ? [5,10,15,20,30,45,60] : [20,30,50,75,100,150,200,250];
+    openModal(`<div class="sheet-head"><span class="muted">${t('dailyGoal')}</span><button class="icon-btn" onclick="closeModal()">✕</button></div>
+    <div class="h2" style="margin-bottom:10px">${t('everyDayPractise')}</div>
+    <div style="font-size:38px;font-weight:800;color:var(--blue);margin-bottom:10px">${val} <span style="font-size:22px;color:var(--text)">${isMin?t('minutes'):t('sentences')}</span></div>
+    <button class="btn" style="background:var(--orange-solid);color:#111;margin-bottom:12px" id="gm-tog">⇄ ${isMin?t('countSentencesInstead'):t('countMinutesInstead')}</button>
+    <div class="chip-grid" id="gm-chips">${presets.map(p => `<button class="preset-chip ${val===p?'active':''}" data-v="${p}">${p}</button>`).join('')}</div>
+    <input class="input-field" id="gm-own" type="number" min="5" max="480" value="${val}" style="max-width:130px;margin-bottom:14px" />
+    <button class="btn btn-blue" id="gm-save">${t('saveGoalBtn')} · ${val} ${isMin?t('min'):t('sentences')}</button>`);
+    document.getElementById('gm-tog').onclick = () => { mode = isMin ? 'sentences' : 'minutes'; val = isMin ? 50 : 10; draw(); };
+    document.querySelectorAll('#gm-chips .preset-chip').forEach(b => b.onclick = () => { val = Number(b.dataset.v); draw(); });
+    document.getElementById('gm-own').oninput = e => { val = Math.max(5, Math.min(480, Number(e.target.value)||10)); document.getElementById('gm-save').textContent = `${t('saveGoalBtn')} · ${val} ${isMin?t('min'):t('sentences')}`; };
+    document.getElementById('gm-save').onclick = () => { state.dailyGoal = { mode, value: val }; saveState(); closeModal(); render(); };
+  };
+  draw();
+}
+
+function openSmartReviewModal() {
+  let limit = state.smartReview.limit, source = state.smartReview.source;
+  const draw = () => {
+    openModal(`<div class="sheet-head"><strong>${t('smartReview')}</strong><button class="icon-btn" onclick="closeModal()">✕</button></div>
+    <div class="chip-grid" id="sr-chips">${[20,30,50,75,100,150,200].map(p => `<button class="preset-chip ${limit===p?'active':''}" data-v="${p}">${p}</button>`).join('')}</div>
+    ${[{id:'all',title:t('allSentences')},{id:'collection',title:t('myCollections')},{id:'favorites',title:t('favorites')}].map(o => `<button class="radio-card ${source===o.id?'selected':''}" data-src="${o.id}"><strong style="flex:1">${o.title}</strong><div class="radio-dot"></div></button>`).join('')}
+    <button class="btn btn-blue" id="sr-save">${t('saveGoalBtn')}</button>`);
+    document.querySelectorAll('#sr-chips .preset-chip').forEach(b => b.onclick = () => { limit = Number(b.dataset.v); draw(); });
+    document.querySelectorAll('.radio-card[data-src]').forEach(b => b.onclick = () => { source = b.dataset.src; draw(); });
+    document.getElementById('sr-save').onclick = () => { state.smartReview.limit = limit; state.smartReview.source = source; saveState(); closeModal(); render(); };
+  };
+  draw();
+}
+
+function openLevelModal() {
+  const levels = [{id:'beginner',t:t('beginner'),r:'A1–A2'},{id:'intermediate',t:t('intermediate'),r:'B1–B2'},{id:'advanced',t:t('advanced'),r:'C1–C2'},{id:'all',t:t('allLevels'),r:''}];
+  openModal(`<div class="sheet-head"><h2 class="h2">Practice level</h2><button class="icon-btn" onclick="closeModal()">✕</button></div>
+  ${levels.map(l => `<button class="radio-card ${state.smartReview.level===l.id?'selected':''}" onclick="state.smartReview.level='${l.id}';saveState();closeModal();render()"><strong style="flex:1">${l.t} <span class="muted">${l.r}</span></strong><div class="radio-dot"></div></button>`).join('')}`);
+}
+
+function openAudioSettingsModal() {
+  openModal(`<div class="sheet-head"><h2 class="h2">${t('audioSettings')}</h2><button class="icon-btn" onclick="closeModal()">✕</button></div>
+  <div style="font-weight:700;margin-bottom:8px">${t('speechSpeed')}</div>
+  <div class="chip-grid">${[0.6,0.75,1.0,1.25].map(sp => `<button class="preset-chip ${state.audio.speed===sp?'active':''}" onclick="state.audio.speed=${sp};saveState();openAudioSettingsModal()">${sp}×</button>`).join('')}</div>
+  <div style="font-weight:700;margin-bottom:8px">${t('autoRepeat')}</div>
+  <div class="chip-grid">${[1,2,3].map(r => `<button class="preset-chip ${state.audio.repeat===r?'active':''}" onclick="state.audio.repeat=${r};saveState();openAudioSettingsModal()">${r}×</button>`).join('')}</div>
+  <button class="btn btn-blue" onclick="closeModal()">${t('done')}</button>`);
+}
+
+function openImportModal() {
+  openModal(`<div class="sheet-head"><h2 class="h2">${t('importNew')}</h2><button class="icon-btn" onclick="closeModal()">✕</button></div>
+  <div class="sub" style="margin-bottom:10px">Format: <code>Target | Native</code> per line.</div>
+  <input class="input-field" id="imp-title" placeholder="Title" style="margin-bottom:10px" />
+  <textarea class="input-field" id="imp-text" rows="5" placeholder="Hello! | مرحبًا!" style="margin-bottom:12px"></textarea>
+  <button class="btn btn-blue" onclick="createCustomIsland()">${t('generateIsland')}</button>`);
+}
+function createCustomIsland() {
+  const title = (document.getElementById('imp-title').value || 'My Island').trim();
+  const raw = (document.getElementById('imp-text').value || '').trim();
+  if (!raw) return;
+  const sentences = raw.split(/\n+/).map((line, i) => {
+    const p = line.split('|');
+    return { id: `ci-${Date.now()}-${i}`, en: (p[0]||'').trim(), ar: (p[1]||'').trim(), l: 'A2' };
+  }).filter(x => x.en);
+  state.customIslands.unshift({ id: `custom-${Date.now()}`, title, meta: 'Custom', level: 'A2', sentences });
+  saveState(); closeModal(); render(); showToast(`Created "${title}" (${sentences.length})`);
+}
+function deleteCustomIsland(id) { state.customIslands = state.customIslands.filter(d => d.id !== id); saveState(); render(); }
+
+function open4StepsModal() {
+  openModal(`<div class="sheet-head"><h2 class="h2">${t('sameLoop')}</h2><button class="icon-btn" onclick="closeModal()">✕</button></div>
+  <div style="display:flex;flex-direction:column;gap:9px">
+    <div class="card card-accent-blue"><strong>1. ${t('shadowing')}</strong><div class="sub">${t('tapRevealTrans')}</div></div>
+    <div class="card card-accent-purple"><strong>2. ${t('recall')}</strong><div class="sub">${t('tapRevealTarget')}</div></div>
+    <div class="card card-accent-gold"><strong>3. ${t('challengeBtn')}</strong><div class="sub">${t('listenRebuild')}</div></div>
+    <div class="card card-accent-green"><strong>4. ★ 1–5 (SRS)</strong><div class="sub">${t('rateHonestly')}</div></div>
+  </div>
+  <button class="btn btn-blue" style="margin-top:14px" onclick="closeModal()">${t('done')}</button>`);
+}
+function openGoalHelp() { openModal(`<div class="sheet-head"><h2 class="h2">${t('dailyGoal')}</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><div class="sub" style="margin-bottom:14px">${t('practiceCounts')}</div><button class="btn btn-blue" onclick="closeModal()">${t('done')}</button>`); }
+function openSmartReviewHelp() { openModal(`<div class="sheet-head"><h2 class="h2">${t('smartReview')}</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><div class="sub" style="margin-bottom:14px">${t('rateHonestly')}</div><button class="btn btn-blue" onclick="closeModal()">${t('done')}</button>`); }
+function startSmartReview(mode) { nav.practiceMode = mode; nav.activeDeckId = '__smart_review__'; nav.practiceSlice = 'all'; go('practice'); }
+function toggleFav(id) { const i = state.favorites.indexOf(id); if (i>=0) state.favorites.splice(i,1); else state.favorites.push(id); saveState(); render(); }
+function toggleOffline(id) { const i = state.savedOffline.indexOf(id); if (i>=0) state.savedOffline.splice(i,1); else state.savedOffline.push(id); saveState(); render(); }
+function confirmHardReset() {
+  openModal(`<div class="sheet-head"><h2 class="h2" style="color:var(--red)">${t('hardReset')}</h2><button class="icon-btn" onclick="closeModal()">✕</button></div><div class="sub" style="margin-bottom:16px">${t('hardResetWarn')}</div><div style="display:flex;gap:10px"><button class="btn btn-ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" onclick="localStorage.removeItem('${STORAGE_KEY}');state=defaultState();closeModal();go('home')">${t('deleteAll')}</button></div>`);
+}
+function exportProgressJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'alingua-backup.json'; a.click();
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+(async function boot() {
+  applyThemeAndDir();
+  await initMeta();
+  await ensureLangLoaded('en');
+  await ensureLangLoaded(state.learningLang);
+  await ensureLangLoaded(state.nativeLang);
+  render();
+  setTimeout(dismissSplash, 900);
+})();
+</script>
+</body>
+</html>
